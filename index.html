@@ -47,6 +47,14 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 @media(max-width:680px){.scene-demo{padding:2px 6px;gap:2px}.scene-legend{font-size:10px;gap:10px}.message:has(.scene-demo:not([hidden])) h2{font-size:clamp(14px,3vw,25px)}.message:has(.scene-demo:not([hidden])) p{font-size:clamp(10px,2vw,14px);line-height:1.25}}
 @media(prefers-reduced-motion:reduce){.scene-success,.scene-next-target{opacity:0}.scene-player-arm,.scene-reflect-arm{transform:none}}
 .game-setup{margin-top:16px;padding-top:14px;border-top:1px solid #30435b}.setup-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}.setup-fields label{font-size:12px;color:#b8c7da;font-weight:700;display:flex;flex-direction:column;gap:6px}.setup-fields select{width:100%;min-width:0;background:#293950;color:#f6f9ff;border:1px solid #465771;border-radius:8px;padding:7px 6px;font:inherit;font-size:13px}.setup-fields select:disabled{opacity:.55}
+.shuffle-demo{flex-direction:column;gap:4px;padding:5px 12px;margin-bottom:5px}.shuffle-demo>svg,.stage:fullscreen .shuffle-demo>svg{width:clamp(130px,32vw,340px);max-width:100%;max-height:30vh;height:auto}.stage:fullscreen .shuffle-demo>svg{width:clamp(160px,35vw,430px);max-height:36vh}.shuffle-player{animation:shuffleTravel 3.6s infinite ease-in-out}.shuffle-left{animation:shuffleLeft 3.6s infinite step-end}.shuffle-right{animation:shuffleRight 3.6s infinite step-end}.shuffle-hit-left{animation:shuffleHitLeft 3.6s infinite}.shuffle-hit-right{animation:shuffleHitRight 3.6s infinite}
+@keyframes shuffleTravel{0%,100%{transform:translateX(0)}23%,30%{transform:translateX(-71px)}73%,80%{transform:translateX(71px)}}
+@keyframes shuffleLeft{0%{opacity:1}23%{opacity:.23}80%{opacity:1}}
+@keyframes shuffleRight{0%{opacity:.23}23%{opacity:1}73%{opacity:.23}}
+@keyframes shuffleHitLeft{0%,21%,40%,100%{opacity:0}24%,30%{opacity:1}}
+@keyframes shuffleHitRight{0%,71%,90%,100%{opacity:0}74%,80%{opacity:1}}
+@media(max-width:680px){.shuffle-demo{padding:2px 6px;gap:2px}.message:has(.shuffle-demo:not([hidden])) h2{font-size:clamp(14px,3vw,25px)}.message:has(.shuffle-demo:not([hidden])) p{font-size:clamp(10px,2vw,14px);line-height:1.25}}
+@media(prefers-reduced-motion:reduce){.shuffle-hit-left,.shuffle-hit-right{opacity:0}.shuffle-right{opacity:.45}}
 </style>
 </head>
 <body>
@@ -90,7 +98,29 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 </g>
 <path d="M130 224L251 173" stroke="#94a8bd" stroke-dasharray="5 5" stroke-width="1.5"/><path d="M138 225L130 224L134 216M243 172L251 173L247 181" fill="none" stroke="#94a8bd" stroke-width="1.5"/>
 <rect x="146" y="187" width="90" height="22" rx="11" fill="#0b1220"/><text x="191" y="202" fill="#c5d3e1" font-size="11" text-anchor="middle">Stand back</text>
-</svg><div class="scene-legend"><span><i style="background:#49efa5"></i>Hit green</span><span><i style="background:#ff596c"></i>Avoid red</span></div></div><h2 id="messageTitle">Ready to reach?</h2><p id="messageText">Enable your camera, stand back and reach for the targets without touching the screen.</p></div></div><div class="stage-hint" id="stageHint">Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span></div>
+</svg><div class="scene-legend"><span><i style="background:#49efa5"></i>Hit green</span><span><i style="background:#ff596c"></i>Avoid red</span></div></div><div class="demo shuffle-demo" id="shuffleDemo" hidden aria-label="Shuffle left and right to reach alternating green targets."><svg viewBox="0 0 360 180" aria-hidden="true">
+<ellipse cx="180" cy="155" rx="160" ry="15" fill="#192a3d"/>
+<path d="M48 157H312" stroke="#62778d" stroke-width="1.5" stroke-dasharray="5 6"/>
+<g class="shuffle-left"><circle cx="40" cy="78" r="23" fill="#4af5a5" opacity=".15"/><circle cx="40" cy="78" r="17" fill="#4af5a5"/><circle cx="40" cy="78" r="22" fill="none" stroke="#e8fff5" stroke-width="2"/></g>
+<g class="shuffle-right"><circle cx="320" cy="78" r="23" fill="#4af5a5" opacity=".15"/><circle cx="320" cy="78" r="17" fill="#4af5a5"/><circle cx="320" cy="78" r="22" fill="none" stroke="#e8fff5" stroke-width="2"/></g>
+<path d="M110 23H250M110 23l10 -7M110 23l10 7M250 23l-10 -7M250 23l-10 7" fill="none" stroke="#9eb4ca" stroke-width="2" stroke-linecap="round"/>
+<g class="shuffle-player">
+<ellipse cx="180" cy="155" rx="39" ry="7" fill="#080f1c" opacity=".65"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path class="shuffle-leg-a" d="M166 110L153 132L141 151" stroke="#94a8bd" stroke-width="13"/>
+<path class="shuffle-leg-b" d="M194 110L207 132L219 151" stroke="#94a8bd" stroke-width="13"/>
+<path class="shuffle-arm-a" d="M159 66L139 85L111 78" stroke="#c5d3e1" stroke-width="11"/>
+<path class="shuffle-arm-b" d="M201 66L221 85L249 78" stroke="#c5d3e1" stroke-width="11"/>
+</g>
+<path d="M161 60Q180 54 199 60L195 111Q180 118 165 111Z" fill="#4e8ab9" stroke="#6c9dc5"/>
+<path d="M180 53V62" stroke="#c5d3e1" stroke-width="12"/>
+<ellipse cx="180" cy="43" rx="14" ry="17" fill="#c5d3e1"/>
+<path d="M159 66L201 66M159 66L166 110L194 110L201 66M166 110L153 132L141 151M194 110L207 132L219 151M159 66L139 85L111 78M201 66L221 85L249 78" fill="none" stroke="#65f2b6" stroke-width="1.6"/>
+<circle cx="159" cy="66" r="2.6" fill="#8cf7ff"/><circle cx="201" cy="66" r="2.6" fill="#8cf7ff"/><circle cx="139" cy="85" r="2.6" fill="#8cf7ff"/><circle cx="221" cy="85" r="2.6" fill="#8cf7ff"/><circle cx="111" cy="78" r="4" fill="#8cf7ff"/><circle cx="249" cy="78" r="4" fill="#8cf7ff"/><circle cx="166" cy="110" r="2.6" fill="#8cf7ff"/><circle cx="194" cy="110" r="2.6" fill="#8cf7ff"/><circle cx="153" cy="132" r="2.6" fill="#8cf7ff"/><circle cx="207" cy="132" r="2.6" fill="#8cf7ff"/><circle cx="141" cy="151" r="2.6" fill="#8cf7ff"/><circle cx="219" cy="151" r="2.6" fill="#8cf7ff"/>
+</g>
+<g class="shuffle-hit-left"><circle cx="40" cy="78" r="29" fill="none" stroke="#65f2b6" stroke-width="2"/><text x="40" y="42" fill="#65f2b6" font-size="13" font-weight="800" text-anchor="middle">HIT!</text></g>
+<g class="shuffle-hit-right"><circle cx="320" cy="78" r="29" fill="none" stroke="#65f2b6" stroke-width="2"/><text x="320" y="42" fill="#65f2b6" font-size="13" font-weight="800" text-anchor="middle">HIT!</text></g>
+</svg><div class="scene-legend"><span>Shuffle left ↔ right</span><span><i style="background:#49efa5"></i>Hit green</span></div></div><h2 id="messageTitle">Ready to reach?</h2><p id="messageText">Enable your camera, stand back and reach for the targets without touching the screen.</p></div></div><div class="stage-hint" id="stageHint">Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span></div>
 <button class="fullscreen-toggle" id="fullscreenBtn" type="button" aria-label="Enter full screen">⛶ Full Screen</button>
 <div class="fullscreen-hud" aria-live="off"><div class="hud-stat"><span>Time</span><strong id="fsTime">30.0</strong></div><div class="hud-stat"><span>Score</span><strong id="fsScore">0</strong></div><div class="hud-stat"><span>Green</span><strong id="fsHits">0</strong></div><div class="hud-stat"><span>Red</span><strong id="fsRedHits">0</strong></div><div class="hud-stat"><span>Misses</span><strong id="fsMisses">0</strong></div></div>
 <div class="fullscreen-actions"><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
@@ -111,9 +141,9 @@ let gameConfig={...MODES.classic,...DIFFICULTIES.normal};
 let activeMode='classic',activeDifficulty='normal',shuffleSetup=false,shuffleStable=0,shuffleLayout=null,shuffleSide=0,shuffleArmed=false;
 function updateSetup(){const mode=$('gameMode').value,level=$('difficulty').value,m=MODES[mode],d=DIFFICULTIES[level];const shuffle=mode==='shuffle';
 $('setupDescription').textContent=shuffle?({easy:'Closer targets · fixed height.',normal:'Wider targets · fixed height.',hard:'Wider targets · changing heights.'}[level]):m.label+' '+d.label+'.';
-$('playInstructions').textContent=shuffle?'Keep your entire body in view. Shuffle left and right to reach the alternating green targets. Stay back and keep your body in view for full points.':'Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.';
+$('playInstructions').textContent=shuffle?'Keep your full body in view. Shuffle left and right to hit green targets. Stay back for full points.':'Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.';
 $('stageHint').innerHTML=shuffle?'Shuffle left ↔ right · hit <span style="color:#68ffc2;font-weight:800">green</span>': 'Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span>';
-$('playDemo').hidden=shuffle||$('overlay').classList.contains('hidden')||!['Ready to reach?','Camera ready'].includes($('messageTitle').textContent);
+syncDemoVisibility();
 if(!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent))$('messageText').textContent=shuffle?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':modelReady?'Stand back, keep both hands in view, then select Start game.':'Enable your camera, stand back and reach for the targets without touching the screen.';
 }
 
@@ -128,7 +158,8 @@ let filteredPose=[];
 let activeDelegate='GPU',inferenceMs=0,poseFPS=0,poseFrames=0,fpsSince=0,trackingStatusAt=0,frameInterval=75,landmarker=null,stream=null,poseResults=null,modelReady=false,playing=false,started=0,ended=0,targets=[],nextSpawn=0,lastInfer=0,lastVideoTime=-1,prevHands={},events=[],hits=0,misses=0,redHits=0,score=0,sessionEnd=0,flashes=[],nextId=1;
 let countdownUntil=0,lastCountdownLabel='',goUntil=0;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-function overlay(title,description,show=true){$('playDemo').hidden=!(show&&!playing&&!countdownUntil&&!shuffleSetup&&$('gameMode').value!=='shuffle'&&(title==='Camera ready'||title==='Ready to reach?'));$('overlay').classList.toggle('counting',!!countdownUntil||!!goUntil);$('messageTitle').textContent=title;$('messageText').textContent=description;$('overlay').classList.toggle('hidden',!show)}
+function syncDemoVisibility(){const ready=!$('overlay').classList.contains('hidden')&&!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent);const shuffle=$('gameMode').value==='shuffle';$('playDemo').hidden=!ready||shuffle;$('shuffleDemo').hidden=!ready||!shuffle;}
+function overlay(title,description,show=true){$('overlay').classList.toggle('counting',!!countdownUntil||!!goUntil);$('messageTitle').textContent=title;$('messageText').textContent=description;$('overlay').classList.toggle('hidden',!show);syncDemoVisibility();}
 function status(s){$('status').textContent=s}
 function buttons(){const busy=playing||!!countdownUntil||shuffleSetup;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing;$('delegateMode').disabled=modelReady||playing;$('fsStartBtn').disabled=!modelReady||busy;$('fsStopBtn').disabled=!busy;$('startBtn').disabled=!modelReady||busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing;$('csvBtn').disabled=events.length===0}
 function updateStats(now=performance.now()){$('time').textContent=(playing?Math.max(0,(ended-now)/1000):sessionEnd?0:Number($('duration').value)).toFixed(1);$('score').textContent=score.toLocaleString();$('hits').textContent=hits;$('redHits').textContent=redHits;$('misses').textContent=misses;$('fsTime').textContent=$('time').textContent;$('fsScore').textContent=$('score').textContent;$('fsHits').textContent=hits;$('fsRedHits').textContent=redHits;$('fsMisses').textContent=misses;const times=events.filter(e=>e.outcome==='hit_green').map(e=>e.reaction_ms);$('avg').textContent=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms':'—'}
