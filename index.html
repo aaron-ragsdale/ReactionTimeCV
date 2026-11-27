@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>REACH! v10 | Full Body Pose Reaction Game</title>
+<title>REACH! v11 | Full Body Pose Reaction Game</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f7fafc;background:#0b1220}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -30%,#1e3860,#0b1220 70%)}main{max-width:1160px;margin:0 auto;padding:22px}
@@ -28,13 +28,68 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 .stage .fullscreen-actions button{padding:9px 12px;background:#101b2be8}
 @media(max-width:680px){.stage:fullscreen .fullscreen-hud{top:12px;left:10px;right:100px;gap:5px}.hud-stat{padding:5px 8px;min-width:65px}.hud-stat span{font-size:9px}.stage .fullscreen-toggle{top:9px;right:9px}.stage:fullscreen .stage-hint{bottom:16px}}
 .demo{display:flex;align-items:center;justify-content:center;gap:20px;margin:0 auto 12px;background:#0b1220c9;border:1px solid #465771;border-radius:16px;padding:8px 16px;width:max-content;max-width:100%}.demo[hidden]{display:none}.demo svg{width:clamp(110px,24vw,220px);height:auto;display:block}.demo small{display:block;color:#c6d7e8;font-weight:700;font-size:12px}.demo-hand{animation:reachDemo 2.8s infinite}.demo-hit{animation:hitDemo 2.8s infinite}.demo-ring{transform-origin:70px 40px;animation:ringDemo 2.8s infinite}.demo-next{animation:nextDemo 2.8s infinite}@keyframes reachDemo{0%,12%,100%{transform:translate(-47px,30px)}45%,65%{transform:translate(0,0)}85%{transform:translate(48px,14px)}}@keyframes hitDemo{0%,42%,70%,100%{opacity:0}48%,60%{opacity:1}}@keyframes ringDemo{0%,12%{stroke-dashoffset:0;opacity:1}45%{stroke-dashoffset:65;opacity:1}50%,90%{opacity:0}100%{opacity:1}}@keyframes nextDemo{0%,48%{opacity:0}55%,90%{opacity:1}100%{opacity:0}}.overlay.counting{background:#07101d80}.counting .message h2{font-size:clamp(60px,16vw,150px);line-height:1;color:#65f2b6;font-variant-numeric:tabular-nums}.counting .message p{font-weight:700}.overlay .message{background:#07101d65;border-radius:18px}.stage:fullscreen .demo svg{width:clamp(130px,22vw,250px)}@media(max-width:680px){.demo{gap:8px;padding:4px 8px;margin-bottom:5px}.message{padding:8px}.message h2{margin-bottom:4px}.demo small{font-size:10px}.demo svg{width:100px}.stage-hint{font-size:10px}}@media(prefers-reduced-motion:reduce){.demo *{animation:none!important}.demo-hand{transform:translate(-25px,20px)}.demo-hit,.demo-next{opacity:0}}
+
+.scene-demo{flex-direction:column;gap:4px;padding:5px 12px;margin-bottom:5px;width:max-content;max-width:100%}
+.scene-demo>svg,.stage:fullscreen .scene-demo>svg{width:clamp(125px,32vw,340px);max-width:100%;max-height: min(29vw, 30vh);height:auto}
+.stage:fullscreen .scene-demo>svg{width:clamp(160px,35vw,430px);max-height:36vh}
+.scene-legend{display:flex;justify-content:center;gap:20px;font-size:12px;font-weight:700;color:#d7e4f2}
+.scene-legend span{display:flex;align-items:center;gap:6px}.scene-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.scene-player-arm{transform-origin:105px 116px;animation:scenePlayer 3.8s infinite}
+.scene-reflect-arm{transform-origin:60px 41px;animation:sceneMirror 3.8s infinite}
+.scene-target{animation:sceneTarget 3.8s infinite}.scene-timer{animation:sceneTimer 3.8s infinite}
+.scene-success{animation:sceneSuccess 3.8s infinite}.scene-next-target{animation:sceneNext 3.8s infinite}
+@keyframes scenePlayer{0%,12%,100%{transform:rotate(65deg)}40%,52%{transform:rotate(0deg)}80%,92%{transform:rotate(65deg)}}
+@keyframes sceneMirror{0%,12%,100%{transform:rotate(-65deg)}40%,52%{transform:rotate(0deg)}80%,92%{transform:rotate(-65deg)}}
+@keyframes sceneTarget{0%,39%{opacity:1}40%,94%{opacity:0}100%{opacity:1}}
+@keyframes sceneTimer{0%{stroke-dashoffset:0}40%,94%{stroke-dashoffset:45}100%{stroke-dashoffset:0}}
+@keyframes sceneSuccess{0%,39%,66%,100%{opacity:0}42%,55%{opacity:1}}
+@keyframes sceneNext{0%,58%,96%,100%{opacity:0}65%,90%{opacity:1}}
+@media(max-width:680px){.scene-demo{padding:2px 6px;gap:2px}.scene-legend{font-size:10px;gap:10px}.message:has(.scene-demo:not([hidden])) h2{font-size:clamp(14px,3vw,25px)}.message:has(.scene-demo:not([hidden])) p{font-size:clamp(10px,2vw,14px);line-height:1.25}}
+@media(prefers-reduced-motion:reduce){.scene-success,.scene-next-target{opacity:0}.scene-player-arm,.scene-reflect-arm{transform:none}}
 </style>
 </head>
 <body>
 <main>
 <header><div><h1>REACH<span>!</span></h1><p>A camera-powered reaction challenge</p></div><div class="pill">ON-DEVICE BODY TRACKING</div></header>
 <div class="stats"><div class="stat"><label>Time left</label><strong id="time">30.0</strong></div><div class="stat"><label>Score</label><strong id="score">0</strong></div><div class="stat"><label>Green hits</label><strong id="hits">0</strong></div><div class="stat"><label>Red hits</label><strong id="redHits">0</strong></div><div class="stat"><label>Misses</label><strong id="misses">0</strong></div><div class="stat"><label>Avg reaction</label><strong id="avg">—</strong></div></div>
-<div class="stage" id="stage"><video id="video" autoplay playsinline muted hidden></video><canvas id="canvas" width="960" height="540" aria-label="Live camera and reaction targets"></canvas><div class="overlay" id="overlay"><div class="message"><div class="demo" id="playDemo" aria-label="Reach toward green circles with either hand. Avoid red circles."><div><svg viewBox="0 0 150 86" aria-hidden="true"><circle cx="70" cy="40" r="18" fill="#4af5a5"/><circle class="demo-ring" cx="70" cy="40" r="23" fill="none" stroke="white" stroke-width="3" stroke-dasharray="145" transform="rotate(-90 70 40)"/><circle class="demo-next" cx="130" cy="54" r="14" fill="#4af5a5"/><g class="demo-hand"><path d="M70 42 L76 56 L83 64 M76 56 L65 66" fill="none" stroke="#e8f6ff" stroke-width="6" stroke-linecap="round"/><circle cx="70" cy="40" r="7" fill="#8cf7ff"/></g><text class="demo-hit" x="70" y="12" fill="#65f2b6" font-size="11" font-weight="800" text-anchor="middle">+ POINTS</text></svg><small>Reach for green</small></div><div><svg viewBox="0 0 90 86" aria-hidden="true" style="width:clamp(65px,12vw,120px)"><circle cx="45" cy="40" r="22" fill="#ff5268"/><path d="M36 31l18 18m0-18L36 49" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><small>Avoid red</small></div></div><h2 id="messageTitle">Ready to reach?</h2><p id="messageText">Enable your camera, keep both hands clearly visible, then start the 30-second challenge.</p></div></div><div class="stage-hint">Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span></div>
+<div class="stage" id="stage"><video id="video" autoplay playsinline muted hidden></video><canvas id="canvas" width="960" height="540" aria-label="Live camera and reaction targets"></canvas><div class="overlay" id="overlay"><div class="message"><div class="demo scene-demo" id="playDemo" aria-label="Stand back, face the camera and reach for green targets without touching the screen. Avoid red."><svg viewBox="0 0 380 265" aria-hidden="true">
+<path d="M12 181L207 91L369 157L179 251Z" fill="#18283b" stroke="#30445c"/>
+<path d="M51 163L217 232M91 145L256 213M130 127L295 194M169 109L334 175M52 198L247 107M93 216L288 124M136 234L330 141" stroke="#30445c" stroke-width=".7"/>
+<g transform="translate(57 0) scale(.89)">
+<path d="M215 179L253 166L286 179L249 192Z" fill="#53677e" stroke="#8497ad"/>
+<path d="M245 128L245 177L255 180L255 132Z" fill="#8497ad"/>
+<path d="M166 21L337 77L337 173L166 117Z" fill="#46576d"/>
+<path d="M159 25L330 81L330 177L159 121Z" fill="#0a1422" stroke="#8799ae" stroke-width="2.5" stroke-linejoin="round"/>
+<g transform="translate(167 32) matrix(1 .325 0 1 0 0)">
+<svg width="157" height="78" viewBox="0 0 157 78" overflow="hidden">
+<rect width="157" height="78" fill="#1c3045"/>
+<g opacity=".35">
+<ellipse cx="79" cy="20" rx="12" ry="15" fill="#d0ddea"/>
+<path d="M73 33V40H85V33" fill="#d0ddea"/>
+<path d="M59 39Q79 33 99 39L107 89H51Z" fill="#77b1df"/>
+<path d="M98 41L119 58L134 45" fill="none" stroke="#d0ddea" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="scene-reflect-arm"><path d="M60 41L40 54L24 24" fill="none" stroke="#d0ddea" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g class="scene-target"><circle cx="24" cy="24" r="14" fill="#4af5a5"/><circle class="scene-timer" cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="113" transform="rotate(-90 24 24)"/></g>
+<g class="scene-next-target"><circle cx="111" cy="20" r="12" fill="#4af5a5"/><circle cx="111" cy="20" r="16" fill="none" stroke="#fff" stroke-width="1.6"/></g>
+<circle cx="134" cy="16" r="9" fill="#ff5268"/>
+<path d="M60 41L98 41L119 58L134 45M60 41L63 77L95 77L98 41" fill="none" stroke="#65f2b6" stroke-width="1.5"/>
+<circle cx="60" cy="41" r="2.4" fill="#8cf7ff" stroke="#122638" stroke-width=".6"/><circle cx="98" cy="41" r="2.4" fill="#8cf7ff" stroke="#122638" stroke-width=".6"/><circle cx="119" cy="58" r="2.4" fill="#8cf7ff" stroke="#122638" stroke-width=".6"/><circle cx="63" cy="77" r="2.4" fill="#8cf7ff" stroke="#122638" stroke-width=".6"/><circle cx="95" cy="77" r="2.4" fill="#8cf7ff" stroke="#122638" stroke-width=".6"/><circle cx="134" cy="45" r="4" fill="#8cf7ff" stroke="#122638" stroke-width=".6"/>
+<g class="scene-reflect-arm"><path d="M60 41L40 54L24 24" fill="none" stroke="#65f2b6" stroke-width="1.5"/><circle cx="40" cy="54" r="2.4" fill="#8cf7ff"/><circle cx="24" cy="24" r="4" fill="#8cf7ff" stroke="#fff" stroke-width="1"/></g>
+<g class="scene-success"><circle cx="24" cy="24" r="20" stroke="#65f2b6" stroke-width="2" fill="none"/><text x="43" y="14" fill="#65f2b6" font-size="8" font-weight="800">+ POINTS</text></g>
+</svg></g><circle cx="245" cy="57" r="3" fill="#b7c9db"/></g>
+<g transform="translate(6 10)">
+<ellipse cx="82" cy="216" rx="42" ry="12" fill="#080f1c" opacity=".5"/>
+<path d="M69 160L61 188L58 216M94 168L97 195L103 228" fill="none" stroke="#94a8bd" stroke-width="14" stroke-linecap="round"/>
+<path d="M58 216L69 210M103 228L114 222" stroke="#dce6ef" stroke-width="10" stroke-linecap="round"/>
+<path d="M62 106L43 132L58 147" stroke="#c5d3e1" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M63 98Q83 94 108 114L101 167Q84 176 63 159Z" fill="#4e8ab9" stroke="#6c9dc5"/>
+<g class="scene-player-arm"><path d="M105 116L130 106L148 76" stroke="#c5d3e1" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="148" cy="76" r="7" fill="#c5d3e1"/></g>
+<path d="M84 91L85 103" stroke="#c5d3e1" stroke-width="12"/><ellipse cx="85" cy="73" rx="18" ry="22" fill="#c5d3e1"/>
+</g>
+<path d="M130 224L251 173" stroke="#94a8bd" stroke-dasharray="5 5" stroke-width="1.5"/><path d="M138 225L130 224L134 216M243 172L251 173L247 181" fill="none" stroke="#94a8bd" stroke-width="1.5"/>
+<rect x="146" y="187" width="90" height="22" rx="11" fill="#0b1220"/><text x="191" y="202" fill="#c5d3e1" font-size="11" text-anchor="middle">Stand back</text>
+</svg><div class="scene-legend"><span><i style="background:#49efa5"></i>Hit green</span><span><i style="background:#ff596c"></i>Avoid red</span></div></div><h2 id="messageTitle">Ready to reach?</h2><p id="messageText">Enable your camera, stand back and reach for the targets without touching the screen.</p></div></div><div class="stage-hint">Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span></div>
 <button class="fullscreen-toggle" id="fullscreenBtn" type="button" aria-label="Enter full screen">⛶ Full Screen</button>
 <div class="fullscreen-hud" aria-live="off"><div class="hud-stat"><span>Time</span><strong id="fsTime">30.0</strong></div><div class="hud-stat"><span>Score</span><strong id="fsScore">0</strong></div><div class="hud-stat"><span>Green</span><strong id="fsHits">0</strong></div><div class="hud-stat"><span>Red</span><strong id="fsRedHits">0</strong></div><div class="hud-stat"><span>Misses</span><strong id="fsMisses">0</strong></div></div>
 <div class="fullscreen-actions"><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
@@ -188,7 +243,7 @@ $('cameraBtn').addEventListener('click',async()=>{const btn=$('cameraBtn');btn.d
   stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:smooth?640:960},height:{ideal:smooth?360:540},frameRate:{ideal:smooth?24:30},facingMode:'user'},audio:false});video.srcObject=stream;await video.play();
   const vision=await FilesetResolver.forVisionTasks(WASM);activeDelegate=$('delegateMode').value;
   try{landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL[$('trackingMode').value],delegate:activeDelegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5})}
-  catch(e){if(activeDelegate==='GPU'){status('GPU unavailable; falling back to CPU…');activeDelegate='CPU';landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL[$('trackingMode').value],delegate:'CPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5})}else throw e}modelReady=true;overlay('Camera ready','Keep your body and both hands clearly in view, then select Start game.');status('Pose model loaded. Ready to play.');buttons()}catch(e){status('Setup failed: '+e.message);$('tracking').textContent='Check browser permissions and your network connection.';btn.disabled=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}});
+  catch(e){if(activeDelegate==='GPU'){status('GPU unavailable; falling back to CPU…');activeDelegate='CPU';landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL[$('trackingMode').value],delegate:'CPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5})}else throw e}modelReady=true;overlay('Camera ready','Stand back, keep both hands in view, then select Start game.');status('Pose model loaded. Ready to play.');buttons()}catch(e){status('Setup failed: '+e.message);$('tracking').textContent='Check browser permissions and your network connection.';btn.disabled=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}});
 function advanceCountdown(now){
   if(countdownUntil){
     if(now<countdownUntil){const label=String(Math.ceil((countdownUntil-now)/1000));if(label!==lastCountdownLabel){lastCountdownLabel=label;overlay(label,'Get ready! Keep your hands in view.')}return}
