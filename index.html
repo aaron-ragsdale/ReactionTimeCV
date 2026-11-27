@@ -111,7 +111,7 @@ let gameConfig={...MODES.classic,...DIFFICULTIES.normal};
 let activeMode='classic',activeDifficulty='normal',shuffleSetup=false,shuffleStable=0,shuffleLayout=null,shuffleSide=0,shuffleArmed=false;
 function updateSetup(){const mode=$('gameMode').value,level=$('difficulty').value,m=MODES[mode],d=DIFFICULTIES[level];const shuffle=mode==='shuffle';
 $('setupDescription').textContent=shuffle?({easy:'Closer targets · fixed height.',normal:'Wider targets · fixed height.',hard:'Wider targets · changing heights.'}[level]):m.label+' '+d.label+'.';
-$('playInstructions').textContent=shuffle?'Keep your entire body in view. Shuffle left and right to reach the alternating green targets.':'Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.';
+$('playInstructions').textContent=shuffle?'Keep your entire body in view. Shuffle left and right to reach the alternating green targets. Stay back and keep your body in view for full points.':'Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.';
 $('stageHint').innerHTML=shuffle?'Shuffle left ↔ right · hit <span style="color:#68ffc2;font-weight:800">green</span>': 'Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span>';
 $('playDemo').hidden=shuffle||$('overlay').classList.contains('hidden')||!['Ready to reach?','Camera ready'].includes($('messageTitle').textContent);
 if(!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent))$('messageText').textContent=shuffle?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':modelReady?'Stand back, keep both hands in view, then select Start game.':'Enable your camera, stand back and reach for the targets without touching the screen.';
@@ -163,12 +163,51 @@ const SHUFFLE_IDS=[0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32];
 function fullBodyVisible(now){const p=poseResults?.landmarks?.[0];return !!p&&now-lastInfer<=Math.max(300,frameInterval*3)&&SHUFFLE_IDS.every(i=>usable(p[i])&&p[i].x>.015&&p[i].x<.985&&p[i].y>.015&&p[i].y<.985)}
 function bodyMetrics(){const p=filteredPose[0];const xy=i=>({x:(1-p[i].x)*W,y:p[i].y*H});const shoulders=[xy(11),xy(12)],hips=[xy(23),xy(24)],feet=[xy(27),xy(28),xy(31),xy(32)];
 const shoulderY=(shoulders[0].y+shoulders[1].y)/2,hipY=(hips[0].y+hips[1].y)/2,footY=Math.max(...feet.map(v=>v.y)),headY=xy(0).y;return {center:(hips[0].x+hips[1].x)/2,height:footY-headY,shoulderY,hipY,footY}}
+// Image-space scale is a relative distance proxy, not a metric depth estimate.
+let shuffleQualitySamples=[],shuffleFeedback=null;
+function shuffleForm(p){
+  if(!p||![11,12,23,24].every(i=>usable(p[i])))return null;
+  const xy=i=>({x:(1-p[i].x)*W,y:p[i].y*H});
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const ls=xy(11),rs=xy(12),lh=xy(23),rh=xy(24);
+  const sx=(ls.x+rs.x)/2,sy=(ls.y+rs.y)/2,hx=(lh.x+rh.x)/2,hy=(lh.y+rh.y)/2;
+  const torso=Math.hypot(sx-hx,sy-hy);
+  return {scale:(dist(ls,rs)+dist(lh,rh)+torso)/3,lean:Math.atan2(sx-hx,Math.max(1,hy-sy))*180/Math.PI};
+}
+function sampleShuffleQuality(now){
+  const p=poseResults?.landmarks?.[0],form=shuffleForm(p),base=shuffleLayout?.form;
+  const visible=fullBodyVisible(now);
+  const ratio=form&&base&&base.scale>1?form.scale/base.scale:null;
+  const lean=form&&base?Math.abs(form.lean-base.lean):null;
+  shuffleQualitySamples.push({now,visible,ratio,lean});
+  shuffleQualitySamples=shuffleQualitySamples.filter(v=>now-v.now<=450);
+}
+function shuffleQuality(now){
+  const window=shuffleQualitySamples.filter(v=>now-v.now<=350);
+  if(!window.length)return {factor:.75,reasons:['Full body out of view'],ratio:null,lean:null,visibility:0};
+  const visibility=window.filter(v=>v.visible).length/window.length;
+  const median=key=>{const v=window.map(x=>x[key]).filter(x=>x!==null&&Number.isFinite(x)).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:null};
+  const ratio=median('ratio'),lean=median('lean');
+  const reasons=[];let factor=1;
+  if(visibility<.75){factor-=.25;reasons.push('Full body out of view')}
+  if(ratio!==null&&ratio>1.18){factor-=.25;reasons.push('Step back')}
+  if(lean!==null&&lean>22){factor-=.20;reasons.push('Stay upright')}
+  return {factor:Math.max(.30,factor),reasons,ratio,lean,visibility};
+}
+function drawShuffleFeedback(now){
+  if(!shuffleFeedback||now-shuffleFeedback.now>1100)return;
+  const f=shuffleFeedback,age=now-f.now;
+  ctx.save();ctx.globalAlpha=Math.min(1,(1100-age)/230);ctx.font='bold 20px system-ui';
+  const text=f.text,w=Math.min(W-32,ctx.measureText(text).width+36),x=(W-w)/2,y=H-66;
+  ctx.fillStyle='rgba(10,20,34,.92)';ctx.fillRect(x,y,w,40);ctx.strokeStyle='#ffb15f';ctx.lineWidth=2;ctx.strokeRect(x,y,w,40);
+  ctx.fillStyle='#ffcf91';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,W/2,y+20,w-16);ctx.restore();
+}
 function calibrateShuffle(){const b=bodyMetrics();const easy=activeDifficulty==='easy';const half=clamp(b.height*(easy?.48:1.05),easy?105:W*.34,easy?265:W*.40);
 // Reserve space around the target and keep the two stations symmetric about the camera.
 if(Math.abs(b.center-W/2)>W*.12)return null;
 const center=clamp(b.center,half+58,W-half-58);
 const mid=clamp(b.shoulderY+.18*(b.hipY-b.shoulderY),65,H-65);
-return {xs:[center-half,center+half],ys:[mid,mid],mid,high:clamp(b.shoulderY-.16*b.height,65,H-65),low:clamp(b.hipY+.13*b.height,65,H-65),center:b.center,half};}
+return {xs:[center-half,center+half],ys:[mid,mid],mid,high:clamp(b.shoulderY-.16*b.height,65,H-65),low:clamp(b.hipY+.13*b.height,65,H-65),center:b.center,half,form:shuffleForm(filteredPose[0])};}
 function shuffleWait(now){if(!fullBodyVisible(now)){shuffleStable=0;shuffleLayout=null;countdownUntil=0;if($('messageTitle').textContent!=='Full body check')overlay('Full body check','Step back until your head, hands and feet are visible.');return}
 if(!shuffleStable)shuffleStable=now;
 if(now-shuffleStable<650)return;
@@ -180,6 +219,7 @@ if(activeDifficulty==='hard'){const heights=[l.high,l.mid,l.low];const choices=h
 targets=[{id:nextId++,kind:'green',x:l.xs[side],y:l.ys[side],born:now,lifetime:Math.max(1,ended-now),expires:ended,active_at_spawn:1}];}
 function shuffleStep(now){
   if(!freshPose)return;
+  sampleShuffleQuality(now);
   const t=targets[0];if(!t||now-t.born<MIN_SPAWN_GRACE)return;
   // During play only the contacting hand needs to be visible. Accept wrist or finger
   // landmarks independently, even if the opposite hand or feet are out of frame.
@@ -188,7 +228,7 @@ function shuffleStep(now){
   const threshold=RADIUS+28;
   for(const [hand,ids] of Object.entries(HAND_IDS)){
     const hit=ids.some(i=>[raw[i],smooth[i]].some(p=>usable(p)&&Math.hypot((1-p.x)*W-t.x,p.y*H-t.y)<=threshold));
-    if(hit){record(t,'hit_green',now,hand);activateShuffle(now,1-shuffleSide);return}
+    if(hit){const quality=shuffleQuality(now);record(t,'hit_green',now,hand,quality);shuffleQualitySamples=[];activateShuffle(now,1-shuffleSide);return}
   }
 }
 function drawShuffleStations(){if(!shuffleLayout||(!playing&&!countdownUntil))return;const l=shuffleLayout;
@@ -213,9 +253,9 @@ function spawnTarget(now){
     return;
   }
 }
-function record(t,outcome,now,hand=''){const reaction=outcome==='miss_green'?null:Math.max(0,Math.round(now-t.born));const delta=outcome==='hit_green'?greenPoints(reaction):outcome==='hit_red'?-RED_PENALTY:0;score=Math.max(0,score+delta);if(outcome==='hit_green')hits++;if(outcome==='hit_red')redHits++;if(outcome==='miss_green')misses++;
-  events.push({game_mode:activeMode,difficulty:activeDifficulty,duration_s:sessionDuration/1000,event:events.length+1,active_at_spawn:t.active_at_spawn,target_id:t.id,target_color:t.kind,outcome,hand,reaction_ms:reaction??'',points_delta:delta,score_after:score,target_x:Math.round(t.x),target_y:Math.round(t.y),elapsed_ms:Math.round(now-started)});
-  flashes.push({x:t.x,y:t.y,time:now,color:outcome==='hit_red'?'#ff696f':outcome==='hit_green'?'#6bffbd':'#ffb15f',label:delta>0?'+'+delta:delta<0?String(delta):'MISS'});targets=targets.filter(v=>v.id!==t.id);
+function record(t,outcome,now,hand='',quality=null){const reaction=outcome==='miss_green'?null:Math.max(0,Math.round(now-t.born));const basePoints=outcome==='hit_green'?greenPoints(reaction):outcome==='hit_red'?-RED_PENALTY:0;const delta=quality?Math.round(basePoints*quality.factor):basePoints;if(quality&&quality.reasons.length){shuffleFeedback={now,text:quality.reasons.join(' · ')+' · −'+(basePoints-delta)+' pts'};}score=Math.max(0,score+delta);if(outcome==='hit_green')hits++;if(outcome==='hit_red')redHits++;if(outcome==='miss_green')misses++;
+  events.push({game_mode:activeMode,difficulty:activeDifficulty,duration_s:sessionDuration/1000,event:events.length+1,active_at_spawn:t.active_at_spawn,target_id:t.id,target_color:t.kind,outcome,hand,reaction_ms:reaction??'',points_delta:delta,base_points:basePoints,form_penalty:quality?basePoints-delta:0,form_reason:quality?quality.reasons.join('; '):'',body_scale_ratio:quality?.ratio?.toFixed(3)??'',torso_lean_deg:quality?.lean?.toFixed(1)??'',full_pose_fraction:quality?.visibility?.toFixed(2)??'',score_after:score,target_x:Math.round(t.x),target_y:Math.round(t.y),elapsed_ms:Math.round(now-started)});
+  flashes.push({x:t.x,y:t.y,time:now,color:quality&&quality.factor<1?'#ffb15f':outcome==='hit_red'?'#ff696f':outcome==='hit_green'?'#6bffbd':'#ffb15f',label:delta>0?'+'+delta:delta<0?String(delta):'MISS'});targets=targets.filter(v=>v.id!==t.id);
 }
 function finish(now,aborted=false){if(!playing)return;playing=false;shuffleLayout=null;sessionEnd=now;targets=[];updateStats(now);buttons();const times=events.filter(e=>e.outcome==='hit_green').map(e=>e.reaction_ms);overlay(aborted?'Session stopped':'Time!',`${score.toLocaleString()} points · ${hits} green hits · ${redHits} red hits · ${misses} missed greens · ${times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms average':'No scored hits'}. Press Start game to play again.`);status('Session complete. Export the target events with Download CSV.')}
 let freshPose=false;
@@ -271,6 +311,7 @@ function draw(now){ctx.clearRect(0,0,W,H);ctx.fillStyle='#101b2d';ctx.fillRect(0
   if(activeMode==='shuffle')drawShuffleStations();
   for(const t of targets){const pulse=1+.05*Math.sin(now/110),green=t.kind==='green';ctx.shadowBlur=30;ctx.shadowColor=green?'#49e69a':'#ff566a';ctx.fillStyle=green?'rgba(26,223,132,.23)':'rgba(255,58,82,.24)';ctx.beginPath();ctx.arc(t.x,t.y,(RADIUS+13)*pulse,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=green?'#4af5a5':'#ff5268';ctx.beginPath();ctx.arc(t.x,t.y,RADIUS*pulse,0,Math.PI*2);ctx.fill();ctx.fillStyle=green?'#0f583e':'#661a2b';ctx.beginPath();ctx.arc(t.x,t.y,12,0,Math.PI*2);ctx.fill();const remaining=Math.max(0,(t.expires-now)/t.lifetime);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.beginPath();ctx.arc(t.x,t.y,RADIUS+8,-Math.PI/2,-Math.PI/2+remaining*2*Math.PI);ctx.stroke()}
   flashes=flashes.filter(f=>now-f.time<650);for(const f of flashes){const age=now-f.time;ctx.globalAlpha=1-age/650;ctx.strokeStyle=f.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,RADIUS+15+age/13,0,Math.PI*2);ctx.stroke();ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.fillStyle=f.color;ctx.fillText(f.label,f.x,f.y-65-age/20);ctx.globalAlpha=1}
+  if(activeMode==='shuffle'&&playing)drawShuffleFeedback(now);
 }
 function loop(now){
   freshPose=false;
@@ -301,13 +342,13 @@ function advanceCountdown(now){
     countdownUntil=0;started=now;ended=now+sessionDuration;nextSpawn=now+650;prevHands={};playing=true;goUntil=now+600;overlay('GO!',activeMode==='shuffle'?'Shuffle left and right!':'Reach for green!');if(activeMode==='shuffle')activateShuffle(now,0);status(activeMode==='shuffle'?'Shuffle to the green target, then switch sides.':'Game running. Hit green quickly; avoid red.');buttons();updateStats(now);
   }else if(goUntil&&now>=goUntil){goUntil=0;overlay('','',false)}
 }
-$('startBtn').addEventListener('click',()=>{if(!modelReady||playing||countdownUntil||shuffleSetup)return;activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;shuffleLayout=null;shuffleStable=0;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};goUntil=0;if(activeMode==='shuffle'){shuffleSetup=true;overlay('Full body check','Stand centered with your head, hands and feet visible.');status('Checking full-body tracking…');updateStats();buttons();return}countdownUntil=performance.now()+3000;lastCountdownLabel='3';overlay('3','Get ready! Keep your hands in view.');status('Get ready…');updateStats();buttons()});
+$('startBtn').addEventListener('click',()=>{if(!modelReady||playing||countdownUntil||shuffleSetup)return;activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;shuffleStable=0;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};goUntil=0;if(activeMode==='shuffle'){shuffleSetup=true;overlay('Full body check','Stand centered with your head, hands and feet visible.');status('Checking full-body tracking…');updateStats();buttons();return}countdownUntil=performance.now()+3000;lastCountdownLabel='3';overlay('3','Get ready! Keep your hands in view.');status('Get ready…');updateStats();buttons()});
 $('stopBtn').addEventListener('click',()=>{if(countdownUntil||shuffleSetup){shuffleSetup=false;shuffleLayout=null;shuffleStable=0;countdownUntil=0;goUntil=0;overlay('Camera ready','Keep both hands in view, then select Start game.');status('Countdown cancelled. Ready to play.');buttons();updateStats();return}goUntil=0;finish(performance.now(),true)});
 $('fsStartBtn').addEventListener('click',()=>$('startBtn').click());
 $('fsStopBtn').addEventListener('click',()=>$('stopBtn').click());
 $('fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement===$('stage'))await document.exitFullscreen();else await $('stage').requestFullscreen()}catch(e){status('Unable to enter full screen: '+e.message)}});
 document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===$('stage');$('fullscreenBtn').textContent=active?'⛶ Exit Full Screen':'⛶ Full Screen';$('fullscreenBtn').setAttribute('aria-label',active?'Exit full screen':'Enter full screen')});
-$('csvBtn').addEventListener('click',()=>{if(!events.length)return;const headers=['game_mode','difficulty','duration_s','event','active_at_spawn','target_id','target_color','outcome','hand','reaction_ms','points_delta','score_after','target_x','target_y','elapsed_ms'];const csv=[headers.join(','),...events.map(e=>headers.map(k=>e[k]??'').join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='reach-session-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('csvBtn').addEventListener('click',()=>{if(!events.length)return;const headers=['game_mode','difficulty','duration_s','event','active_at_spawn','target_id','target_color','outcome','hand','reaction_ms','points_delta','base_points','form_penalty','form_reason','body_scale_ratio','torso_lean_deg','full_pose_fraction','score_after','target_x','target_y','elapsed_ms'];const csv=[headers.join(','),...events.map(e=>headers.map(k=>e[k]??'').join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='reach-session-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
 $('gameMode').addEventListener('change',updateSetup);$('difficulty').addEventListener('change',updateSetup);$('duration').addEventListener('change',()=>{if(!playing&&!countdownUntil){const display=Number($('duration').value).toFixed(1);$('time').textContent=display;$('fsTime').textContent=display;}});updateSetup();
 window.addEventListener('pagehide',()=>stream?.getTracks().forEach(t=>t.stop()));
 $('trackingMode').value=/iPad|iPhone|iPod|Macintosh.*Mobile/i.test(navigator.userAgent)?'smooth':'standard';buttons();requestAnimationFrame(loop);
