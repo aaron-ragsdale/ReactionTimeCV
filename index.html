@@ -192,7 +192,9 @@ function shuffleQuality(now){
   if(visibility<.75){factor-=.25;reasons.push('Full body out of view')}
   if(ratio!==null&&ratio>1.18){factor-=.25;reasons.push('Step back')}
   if(lean!==null&&lean>22){factor-=.20;reasons.push('Stay upright')}
-  return {factor:Math.max(.30,factor),reasons,ratio,lean,visibility};
+  // Escalate combined violations: +10 percentage points for two, +20 for three.
+  const extra=reasons.length>=3?.20:reasons.length===2?.10:0;
+  return {factor:Math.max(.10,factor-extra),reasons,ratio,lean,visibility};
 }
 function drawShuffleFeedback(now){
   if(!shuffleFeedback||now-shuffleFeedback.now>1100)return;
