@@ -163,10 +163,12 @@ const SHUFFLE_IDS=[0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32];
 function fullBodyVisible(now){const p=poseResults?.landmarks?.[0];return !!p&&now-lastInfer<=Math.max(300,frameInterval*3)&&SHUFFLE_IDS.every(i=>usable(p[i])&&p[i].x>.015&&p[i].x<.985&&p[i].y>.015&&p[i].y<.985)}
 function bodyMetrics(){const p=filteredPose[0];const xy=i=>({x:(1-p[i].x)*W,y:p[i].y*H});const shoulders=[xy(11),xy(12)],hips=[xy(23),xy(24)],feet=[xy(27),xy(28),xy(31),xy(32)];
 const shoulderY=(shoulders[0].y+shoulders[1].y)/2,hipY=(hips[0].y+hips[1].y)/2,footY=Math.max(...feet.map(v=>v.y)),headY=xy(0).y;return {center:(hips[0].x+hips[1].x)/2,height:footY-headY,shoulderY,hipY,footY}}
-function calibrateShuffle(){const b=bodyMetrics();const half=clamp(b.height*(activeDifficulty==='easy'?.48:.73),105,320);
-if(b.center<half+55||b.center>W-half-55)return null;
+function calibrateShuffle(){const b=bodyMetrics();const easy=activeDifficulty==='easy';const half=clamp(b.height*(easy?.48:1.05),easy?105:W*.34,easy?265:W*.40);
+// Reserve space around the target and keep the two stations symmetric about the camera.
+if(Math.abs(b.center-W/2)>W*.12)return null;
+const center=clamp(b.center,half+58,W-half-58);
 const mid=clamp(b.shoulderY+.18*(b.hipY-b.shoulderY),65,H-65);
-return {xs:[b.center-half,b.center+half],ys:[mid,mid],mid,high:clamp(b.shoulderY-.16*b.height,65,H-65),low:clamp(b.hipY+.13*b.height,65,H-65),center:b.center,half};}
+return {xs:[center-half,center+half],ys:[mid,mid],mid,high:clamp(b.shoulderY-.16*b.height,65,H-65),low:clamp(b.hipY+.13*b.height,65,H-65),center:b.center,half};}
 function shuffleWait(now){if(!fullBodyVisible(now)){shuffleStable=0;shuffleLayout=null;countdownUntil=0;if($('messageTitle').textContent!=='Full body check')overlay('Full body check','Step back until your head, hands and feet are visible.');return}
 if(!shuffleStable)shuffleStable=now;
 if(now-shuffleStable<650)return;
@@ -176,15 +178,19 @@ shuffleLayout=layout;shuffleSide=0;shuffleSetup=false;countdownUntil=now+3000;la
 function activateShuffle(now,side){shuffleSide=side;shuffleArmed=false;const l=shuffleLayout;
 if(activeDifficulty==='hard'){const heights=[l.high,l.mid,l.low];const choices=heights.filter(y=>Math.abs(y-l.ys[side])>8);l.ys[side]=(choices.length?choices:heights)[Math.floor(Math.random()*(choices.length||heights.length))];}
 targets=[{id:nextId++,kind:'green',x:l.xs[side],y:l.ys[side],born:now,lifetime:Math.max(1,ended-now),expires:ended,active_at_spawn:1}];}
-function shuffleStep(now){if(!freshPose)return;
-if(!fullBodyVisible(now)){shuffleArmed=false;return}
-const t=targets[0];if(!t||now-t.born<MIN_SPAWN_GRACE)return;
-const hands=handsFromPose();const threshold=RADIUS+GREEN_HIT_PADDING;
-const touching=hands.find(h=>h.points.some(p=>Math.hypot(p.x-t.x,p.y-t.y)<=threshold));
-if(!touching){shuffleArmed=true;return}
-// Require actual lateral body movement, not simply reaching across from the center.
-const b=bodyMetrics();const moved=(shuffleSide===0?-1:1)*(b.center-shuffleLayout.center)>=shuffleLayout.half*.27;
-if(shuffleArmed&&moved){record(t,'hit_green',now,touching.hand);activateShuffle(now,1-shuffleSide);}}
+function shuffleStep(now){
+  if(!freshPose)return;
+  const t=targets[0];if(!t||now-t.born<MIN_SPAWN_GRACE)return;
+  // During play only the contacting hand needs to be visible. Accept wrist or finger
+  // landmarks independently, even if the opposite hand or feet are out of frame.
+  const raw=poseResults?.landmarks?.[0],smooth=filteredPose[0];
+  if(!raw||!smooth)return;
+  const threshold=RADIUS+28;
+  for(const [hand,ids] of Object.entries(HAND_IDS)){
+    const hit=ids.some(i=>[raw[i],smooth[i]].some(p=>usable(p)&&Math.hypot((1-p.x)*W-t.x,p.y*H-t.y)<=threshold));
+    if(hit){record(t,'hit_green',now,hand);activateShuffle(now,1-shuffleSide);return}
+  }
+}
 function drawShuffleStations(){if(!shuffleLayout||(!playing&&!countdownUntil))return;const l=shuffleLayout;
 for(let side=0;side<2;side++){if(playing&&side===shuffleSide)continue;const x=l.xs[side],y=l.ys[side];ctx.save();ctx.strokeStyle='#a6b9cc';ctx.fillStyle='rgba(110,139,165,.18)';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.beginPath();ctx.arc(x,y,RADIUS+8,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#d5e2ef';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(side===0?'LEFT':'RIGHT',x,y+RADIUS+24);ctx.restore();}}
 function greenPoints(ms){return Math.round(clamp(1000-0.45*ms,100,1000)/10)*10}
