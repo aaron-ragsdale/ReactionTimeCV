@@ -152,7 +152,7 @@ function saveRecord(){const key=[activeMode,activeDifficulty,sessionDuration/100
 function renderRecords(){const mode=$('gameMode').value,level=$('difficulty').value,duration=$('duration').value,key=[mode,level,duration].join('|'),v=records[key];$('recordSelection').textContent=MODE_NAMES[mode]+' · '+level[0].toUpperCase()+level.slice(1)+' · '+duration+' s'+(v?' · '+v.sessions+' completed sessions':' · No completed sessions yet');$('recordScore').textContent=v?v.highestScore.toLocaleString():'—';$('recordHits').textContent=v?v.mostHits:'—';$('recordTime').textContent=v?.bestAvgMs!=null?v.bestAvgMs+' ms':'—';$('recordExtraLabel').textContent=mode==='memory'?'Longest sequence':'Sessions';$('recordExtra').textContent=v?(mode==='memory'?v.longestSequence:v.sessions):'—';
 const root=$('recordTable');root.replaceChildren();const entries=Object.entries(records).sort(([a],[b])=>a.localeCompare(b));if(!entries.length){root.textContent='No records yet.';return}const wrap=document.createElement('div');wrap.className='record-table-wrap';const table=document.createElement('table');const head=table.createTHead().insertRow();for(const label of ['Mode','Difficulty','Duration','Score','Hits','Avg. time','Longest','Sessions']){const th=document.createElement('th');th.textContent=label;head.append(th)}const body=table.createTBody();for(const [k,v] of entries){const [mode,level,dur]=k.split('|');const row=body.insertRow();for(const value of [MODE_NAMES[mode],level,dur+' s',v.highestScore.toLocaleString(),v.mostHits,v.bestAvgMs===null?'—':v.bestAvgMs+' ms',mode==='memory'?v.longestSequence:'—',v.sessions])row.insertCell().textContent=value;}wrap.append(table);root.append(wrap);}
 function updateSetup(){const mode=$('gameMode').value,level=$('difficulty').value,m=MODES[mode],d=DIFFICULTIES[level];const shuffle=mode==='shuffle',fullClassic=mode==='fullclassic',memoryMode=mode==='memory',switchMode=mode==='switch';
-$('setupDescription').textContent=switchMode?({easy:'3 spaced targets · simple rules.',normal:'4 spaced targets · combined rules.',hard:'4 spaced targets · rapid rules and repositioning.'}[level]):memoryMode?({easy:'6 dots · slower preview · longer trail.',normal:'9 dots · fading trail.',hard:'12 dots · faster preview · shorter trail.'}[level]):shuffle?({easy:'Closer targets · fixed height.',normal:'Wider targets · fixed height.',hard:'Wider targets · changing heights.'}[level]):m.label+' '+d.label+'.';
+$('setupDescription').textContent=switchMode?({easy:'3 spaced targets · simple rules.',normal:'4 spaced targets · combined rules.',hard:'6 spread-out targets · rapid rules and repositioning.'}[level]):memoryMode?({easy:'6 dots · slower preview · longer trail.',normal:'9 dots · fading trail.',hard:'12 dots · faster preview · shorter trail.'}[level]):shuffle?({easy:'Closer targets · fixed height.',normal:'Wider targets · fixed height.',hard:'Wider targets · changing heights.'}[level]):m.label+' '+d.label+'.';
 $('playInstructions').textContent=switchMode?'Read the current rule and reach for a matching target. Rules change throughout the game.':memoryMode?'Watch the sequence, then hold your hand briefly over each dot in the same order.':shuffle?'Keep your full body in view. Shuffle left and right to hit green targets. Stay back for full points.':fullClassic?'Keep your entire body in view. Hit green targets, avoid red, and stay back and upright for full points.':'Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.';
 $('stageHint').innerHTML=switchMode?'Read the rule · hit a matching target':memoryMode?'Watch the pattern · repeat in order':shuffle?'Shuffle left ↔ right · hit <span style="color:#68ffc2;font-weight:800">green</span>': 'Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span>';
 syncDemoVisibility();renderRecords();
@@ -365,7 +365,7 @@ ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
 let switchGame=null;
 const SWITCH_COLORS={blue:'#60a5fa',green:'#4af5a5',yellow:'#fbbf24',red:'#ff5268'};
 const SWITCH_SHAPES=['circle','triangle','square'];
-const SWITCH_LEVELS={easy:{count:3,min:8000,max:12000,pause:1500,penalty:150,refresh:Infinity},normal:{count:4,min:5000,max:8000,pause:1000,penalty:300,refresh:Infinity},hard:{count:4,min:3000,max:6000,pause:750,penalty:500,refresh:2100}};
+const SWITCH_LEVELS={easy:{count:3,min:8000,max:12000,pause:1500,penalty:150,refresh:Infinity},normal:{count:4,min:5000,max:8000,pause:1000,penalty:300,refresh:Infinity},hard:{count:6,min:3000,max:6000,pause:750,penalty:500,refresh:2100}};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function switchRules(level){
 const rules=[];
@@ -398,13 +398,47 @@ if(board.every(t=>switchMatches(t,rule,rule.hand||'left'))&&(!rule.hand||rule.co
 }
 for(let i=board.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[board[i],board[j]]=[board[j],board[i]];}return board;
 }
+// Hard uses dynamic full-area placement with a guaranteed minimum center distance.
+function switchHardPositions(hands,previous,fullscreen){
+ const top=fullscreen?180:125,bottom=H-65,left=65,right=W-65,minGap=145;
+ const handPoints=hands.flatMap(h=>h.points);
+ const fallback=()=>Array.from({length:6},(_,i)=>({x:left+(i%3)*(right-left)/2,y:top+Math.floor(i/3)*(bottom-top)}));
+ let best=null,bestScore=-Infinity;
+ for(let attempt=0;attempt<12;attempt++){
+   const placed=[];
+   for(let i=0;i<6;i++){
+     let choice=null,value=-Infinity;
+     for(let j=0;j<48;j++){
+       const p={x:randomBetween(left,right),y:randomBetween(top,bottom)};
+       if(placed.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<minGap))continue;
+       const handDistance=handPoints.length?Math.min(...handPoints.map(q=>Math.hypot(q.x-p.x,q.y-p.y))):200;
+       const oldDistance=previous.length?Math.min(...previous.map(q=>Math.hypot(q.x-p.x,q.y-p.y))):150;
+       const spread=placed.length?Math.min(...placed.map(q=>Math.hypot(q.x-p.x,q.y-p.y))):200;
+       const v=Math.min(handDistance,110)*1.3+Math.min(oldDistance,150)*.8+Math.min(spread,220)*.25+Math.random()*100;
+       if(v>value){choice=p;value=v}
+     }
+     if(!choice)break;placed.push(choice);
+   }
+   if(placed.length!==6)continue;
+   const xs=placed.map(p=>p.x),ys=placed.map(p=>p.y);
+   if(Math.max(...xs)-Math.min(...xs)<W*.60||Math.max(...ys)-Math.min(...ys)<(bottom-top)*.65)continue;
+   const central=placed.filter(p=>p.x>W*.30&&p.x<W*.70).length;
+   if(central<1)continue;
+   const middle=placed.some(p=>p.y>top+(bottom-top)*.25&&p.y<bottom-(bottom-top)*.25);
+   if(!middle)continue;
+   const v=(Math.max(...xs)-Math.min(...xs))+(Math.max(...ys)-Math.min(...ys))+Math.min(central,2)*45+Math.random()*120;
+   if(v>bestScore){bestScore=v;best=placed;}
+ }
+ return best||fallback();
+}
 function switchBoard(now){
 const g=switchGame,c=g.c;const slots=[{x:170,y:160},{x:790,y:160},{x:170,y:425},{x:790,y:425}];
 if(c.count===3)slots.splice(Math.floor(Math.random()*4),1);
 const hands=collisionCurrent?.hands||[];
 const previous=g.board||[];
 const data=switchBoardData(g.rule,c.count);
-g.board=data.map((t,i)=>{const base=slots[i];let best=base,bestDistance=-Infinity;
+const hardPositions=c.count===6?switchHardPositions(hands,previous,document.fullscreenElement===$('stage')):null;
+g.board=data.map((t,i)=>{if(hardPositions)return {...t,...hardPositions[i],id:nextId++,born:now};const base=slots[i];let best=base,bestDistance=-Infinity;
 for(let j=0;j<24;j++){const p={x:base.x+randomBetween(-65,65),y:base.y+randomBetween(-38,38)};
 const distances=hands.flatMap(h=>h.points.map(q=>Math.hypot(q.x-p.x,q.y-p.y)));
 const fromOld=previous.length?Math.min(...previous.map(q=>Math.hypot(q.x-p.x,q.y-p.y))):100;
