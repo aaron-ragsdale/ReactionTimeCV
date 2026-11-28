@@ -56,6 +56,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 @media(max-width:680px){.shuffle-demo{padding:2px 6px;gap:2px}.message:has(.shuffle-demo:not([hidden])) h2{font-size:clamp(14px,3vw,25px)}.message:has(.shuffle-demo:not([hidden])) p{font-size:clamp(10px,2vw,14px);line-height:1.25}}
 @media(prefers-reduced-motion:reduce){.shuffle-hit-left,.shuffle-hit-right{opacity:0}.shuffle-right{opacity:.45}}
 .records-panel{margin-top:14px}.records-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.records-actions{display:flex;gap:6px}.records-actions button{font-size:12px;padding:7px 10px}.record-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.record-grid>div{background:#101b2d;border-radius:9px;padding:10px}.record-grid small{display:block;color:#aabbd1;font-size:11px}.record-grid strong{display:block;font-size:21px;color:#65f2b6;margin-top:4px}.records-panel details{margin-top:12px;font-size:13px;color:#c5d3e1}.records-panel summary{cursor:pointer}.record-table-wrap{overflow:auto}.record-table-wrap table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px;text-align:left}.record-table-wrap td,.record-table-wrap th{padding:7px;border-bottom:1px solid #30435b;white-space:nowrap}@media(max-width:600px){.record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.visual-smoothing{margin:12px 0}.visual-smoothing label,.alpha-labels{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#b8c7da}.visual-smoothing output{color:#65f2b6;font-weight:700}.visual-smoothing input{width:100%;accent-color:#65f2b6;margin:8px 0 2px}.visual-smoothing p{font-size:11px;margin-top:5px}
 </style>
 </head>
 <body>
@@ -126,7 +127,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div class="fullscreen-hud" aria-live="off"><div class="hud-stat"><span>Time</span><strong id="fsTime">30.0</strong></div><div class="hud-stat"><span>Score</span><strong id="fsScore">0</strong></div><div class="hud-stat"><span>Green</span><strong id="fsHits">0</strong></div><div class="hud-stat"><span>Red</span><strong id="fsRedHits">0</strong></div><div class="hud-stat"><span>Misses</span><strong id="fsMisses">0</strong></div></div>
 <div class="fullscreen-actions"><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
 <div class="controls"><button id="cameraBtn">Enable camera</button><label class="check" style="margin-left:0">Tracking mode <select id="trackingMode" aria-label="Tracking performance" style="background:#293950;color:white;border:1px solid #465771;border-radius:8px;padding:9px"><option value="smooth">Smooth (iPad)</option><option value="standard">Standard (Mac)</option></select></label><label class="check" style="margin-left:0">Processor <select id="delegateMode" aria-label="Pose tracking processor" style="background:#293950;color:white;border:1px solid #465771;border-radius:8px;padding:9px"><option value="GPU">GPU (default)</option><option value="CPU">CPU (alternative)</option></select></label><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
-<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><p id="diagnostics" style="margin-top:7px">Choose Smooth on iPad; try CPU if GPU tracking remains jittery. Refresh to change processor.</p><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
+<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual only. Hit detection always uses raw tracking.</p></div><p id="diagnostics" style="margin-top:7px">Choose Smooth on iPad; try CPU if GPU tracking remains jittery. Refresh to change processor.</p><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
 <section class="panel records-panel"><div class="records-heading"><h3>Personal records</h3><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div><p id="recordSelection"></p><div class="record-grid"><div><small>Highest score</small><strong id="recordScore">—</strong></div><div><small>Most hits</small><strong id="recordHits">—</strong></div><div><small>Best avg. time</small><strong id="recordTime">—</strong></div><div><small id="recordExtraLabel">Sessions</small><strong id="recordExtra">—</strong></div></div><p id="recordStatus" role="status">Records stay in this browser. Export JSON to back them up.</p><details><summary>All personal records</summary><div id="recordTable"></div></details></section><p class="privacy">Privacy: pose inference runs locally in your browser. No camera frames are uploaded by this app. On first load, your browser downloads the MediaPipe JavaScript/WASM and model from public hosting; no account or paid API is needed.</p>
 </main>
 <script type="module">
@@ -160,7 +161,7 @@ if(!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].
 
 const GREEN_HIT_PADDING=22,RED_HIT_PADDING=8;
 // Exponential smoothing: larger weights follow motion faster, smaller weights reduce jitter.
-const SMOOTHING_WEIGHT=.62;
+let visualAlpha=.85; // Display only; hit detection uses unsmoothed model output.
 const randomBetween=(min,max)=>min+Math.random()*(max-min);
 // Target timing is independent of elapsed game time. Bursts and pauses vary from round to round.
 function nextGap(){const r=Math.random();return gameConfig.gap*(r<.20?randomBetween(160,340):r<.82?randomBetween(420,930):randomBetween(1000,1450))}
@@ -182,28 +183,26 @@ function smoothLandmarks(result){
   filteredPose=raw.map((points,i)=>points.map((p,j)=>{
     const old=filteredPose[i]?.[j];
     if(!usable(p)||!usable(old))return {...p};
-    const a=SMOOTHING_WEIGHT;
+    const a=visualAlpha;
     return {...p,x:old.x+(p.x-old.x)*a,y:old.y+(p.y-old.y)*a,z:old.z+(p.z-old.z)*a};
   }));
 }
 function handsFromPose(){
-  const pts=filteredPose[0];if(!pts||pts.length<33)return [];
+  const pts=poseResults?.landmarks?.[0];if(!pts||pts.length<33)return [];
   const output=[];
   for(const [hand,ids] of Object.entries(HAND_IDS)){
     const [wrist,...fingers]=ids.map(i=>pts[i]);
-    if(!usable(wrist))continue;
-    const good=fingers.filter(usable);
-    if(!good.length)continue;
-    const points=[wrist,...good].map(p=>({x:(1-p.x)*W,y:p.y*H}));
+    const points=[wrist,...fingers].map((p,i)=>usable(p)?{id:ids[i],x:(1-p.x)*W,y:p.y*H}:null).filter(Boolean);
+    if(!points.length)continue;
     const center={x:points.reduce((n,p)=>n+p.x,0)/points.length,y:points.reduce((n,p)=>n+p.y,0)/points.length};
-    output.push({hand,points:[center,...points],x:center.x,y:center.y});
+    output.push({hand,points:[{...center,id:'center'},...points],x:center.x,y:center.y});
   }
   return output;
 }
 // Shuffle uses the same mirrored pixel coordinates as the pose renderer.
 const SHUFFLE_IDS=[0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32];
 function fullBodyVisible(now){const p=poseResults?.landmarks?.[0];return !!p&&now-lastInfer<=Math.max(300,frameInterval*3)&&SHUFFLE_IDS.every(i=>usable(p[i])&&p[i].x>.015&&p[i].x<.985&&p[i].y>.015&&p[i].y<.985)}
-function bodyMetrics(){const p=filteredPose[0];const xy=i=>({x:(1-p[i].x)*W,y:p[i].y*H});const shoulders=[xy(11),xy(12)],hips=[xy(23),xy(24)],feet=[xy(27),xy(28),xy(31),xy(32)];
+function bodyMetrics(){const p=poseResults?.landmarks?.[0];const xy=i=>({x:(1-p[i].x)*W,y:p[i].y*H});const shoulders=[xy(11),xy(12)],hips=[xy(23),xy(24)],feet=[xy(27),xy(28),xy(31),xy(32)];
 const shoulderY=(shoulders[0].y+shoulders[1].y)/2,hipY=(hips[0].y+hips[1].y)/2,footY=Math.max(...feet.map(v=>v.y)),headY=xy(0).y;return {center:(hips[0].x+hips[1].x)/2,height:footY-headY,shoulderY,hipY,footY}}
 // Image-space scale is a relative distance proxy, not a metric depth estimate.
 let shuffleQualitySamples=[],shuffleFeedback=null;
@@ -251,29 +250,58 @@ function calibrateShuffle(){const b=bodyMetrics();const easy=activeDifficulty===
 if(Math.abs(b.center-W/2)>W*.12)return null;
 const center=clamp(b.center,half+58,W-half-58);
 const mid=clamp(b.shoulderY+.18*(b.hipY-b.shoulderY),65,H-65);
-return {xs:[center-half,center+half],ys:[mid,mid],mid,high:clamp(b.shoulderY-.16*b.height,65,H-65),low:clamp(b.hipY+.13*b.height,65,H-65),center:b.center,half,form:shuffleForm(filteredPose[0])};}
+return {xs:[center-half,center+half],ys:[mid,mid],mid,high:clamp(b.shoulderY-.16*b.height,65,H-65),low:clamp(b.hipY+.13*b.height,65,H-65),center:b.center,half,form:shuffleForm(poseResults?.landmarks?.[0])};}
 function requiresFullBody(mode=activeMode){return mode==='shuffle'||mode==='fullclassic'}
 function shuffleWait(now){if(!fullBodyVisible(now)){shuffleStable=0;shuffleLayout=null;countdownUntil=0;if($('messageTitle').textContent!=='Full body check')overlay('Full body check','Step back until your head, hands and feet are visible.');return}
 if(!shuffleStable)shuffleStable=now;
 if(now-shuffleStable<650)return;
-const layout=activeMode==='fullclassic'?{form:shuffleForm(filteredPose[0])}:calibrateShuffle();
+const layout=activeMode==='fullclassic'?{form:shuffleForm(poseResults?.landmarks?.[0])}:calibrateShuffle();
 if(!layout||!layout.form||layout.form.scale<=1){shuffleStable=0;overlay('Center yourself','Stand in the middle of the camera with room to shuffle both ways.');return}
 shuffleLayout=layout;shuffleSide=0;shuffleSetup=false;countdownUntil=now+3000;lastCountdownLabel='3';overlay('3','Keep your full body in view.');status(activeMode==='fullclassic'?'Full body detected. Ready to reach.':'Full body detected. Ready to shuffle.');buttons();}
 function activateShuffle(now,side){shuffleSide=side;shuffleArmed=false;const l=shuffleLayout;
 if(activeDifficulty==='hard'){const heights=[l.high,l.mid,l.low];const choices=heights.filter(y=>Math.abs(y-l.ys[side])>8);l.ys[side]=(choices.length?choices:heights)[Math.floor(Math.random()*(choices.length||heights.length))];}
 targets=[{id:nextId++,kind:'green',x:l.xs[side],y:l.ys[side],born:now,lifetime:Math.max(1,ended-now),expires:ended,active_at_spawn:1}];}
+// Segment-circle intersection returns the first crossing fraction, or null.
+function segmentHit(a,b,t,r){
+  const dx=b.x-a.x,dy=b.y-a.y,ox=a.x-t.x,oy=a.y-t.y;
+  const aa=dx*dx+dy*dy,cc=ox*ox+oy*oy-r*r;
+  if(cc<=0)return 0;if(aa<1e-8)return null;
+  const bb=2*(ox*dx+oy*dy),disc=bb*bb-4*aa*cc;if(disc<0)return null;
+  const u=(-bb-Math.sqrt(disc))/(2*aa);return u>=0&&u<=1?u:null;
+}
+let collisionPrevious=null,collisionCurrent=null;
+function captureCollisionFrame(now){
+  const next={time:now,hands:handsFromPose()};collisionPrevious=collisionCurrent;collisionCurrent=next;
+}
+function rawContact(hand,t,r,now,requireEntry=true){
+  const previous=collisionPrevious,cur=collisionCurrent;if(!cur)return null;
+  const prior=previous?.hands.find(h=>h.hand===hand.hand);
+  const dt=previous?cur.time-previous.time:0;
+  const continuous=!!prior&&dt>0&&dt<=Math.min(180,Math.max(100,frameInterval*2.5));
+  let earliest=null;
+  for(const p of hand.points){
+    const inside=Math.hypot(p.x-t.x,p.y-t.y)<=r;
+    const q=continuous?prior.points.find(v=>v.id===p.id):null;
+    const outside=q&&Math.hypot(q.x-t.x,q.y-t.y)>r;
+    if(inside&&(!requireEntry||outside)){earliest=earliest===null?cur.time:Math.min(earliest,cur.time);}
+    // No bridging gaps, newly spawned targets or implausible one-frame landmark jumps.
+    if(!q||!outside||previous.time<t.born+MIN_SPAWN_GRACE)continue;
+    const travel=Math.hypot(p.x-q.x,p.y-q.y);
+    if(travel>Math.min(W*.32,Math.max(95,dt*3.5)))continue;
+    const u=segmentHit(q,p,t,r);if(u!==null){const at=previous.time+u*dt;earliest=earliest===null?at:Math.min(earliest,at);}
+  }
+  return earliest===null?null:Math.max(t.born,Math.min(now,earliest));
+}
 function shuffleStep(now){
   if(!freshPose)return;
   sampleShuffleQuality(now);
   const t=targets[0];if(!t||now-t.born<MIN_SPAWN_GRACE)return;
   // During play only the contacting hand needs to be visible. Accept wrist or finger
   // landmarks independently, even if the opposite hand or feet are out of frame.
-  const raw=poseResults?.landmarks?.[0],smooth=filteredPose[0];
-  if(!raw||!smooth)return;
   const threshold=RADIUS+28;
-  for(const [hand,ids] of Object.entries(HAND_IDS)){
-    const hit=ids.some(i=>[raw[i],smooth[i]].some(p=>usable(p)&&Math.hypot((1-p.x)*W-t.x,p.y*H-t.y)<=threshold));
-    if(hit){const quality=shuffleQuality(now);record(t,'hit_green',now,hand,quality);shuffleQualitySamples=[];activateShuffle(now,1-shuffleSide);return}
+  for(const hand of collisionCurrent?.hands||[]){
+    const at=rawContact(hand,t,threshold,now,false);
+    if(at!==null){const quality=shuffleQuality(now);record(t,'hit_green',at,hand.hand,quality);shuffleQualitySamples=[];activateShuffle(now,1-shuffleSide);return}
   }
 }
 function drawShuffleStations(){if(!shuffleLayout||(!playing&&!countdownUntil))return;const l=shuffleLayout;
@@ -305,7 +333,7 @@ if(now<m.phaseAt)return;
 if(m.phase==='preview'){if(now-m.phaseAt>=m.seq.length*m.c.beat+400)memoryRecall(now);return}
 if(m.phase==='success'){if(now-m.phaseAt>=850)memoryRound(now,m.seq.length+1);return}
 if(!freshPose){if(now-lastInfer>Math.max(250,frameInterval*3)){m.contacts={};m.locked={left:true,right:true}}return}
-const p=filteredPose[0];
+const p=poseResults?.landmarks?.[0];
 for(const [hand,ids] of Object.entries(HAND_IDS)){
 const points=ids.map(i=>p?.[i]).filter(usable);if(!points.length){delete m.contacts[hand];m.locked[hand]=true;continue}
 const x=points.reduce((v,k)=>v+(1-k.x)*W,0)/points.length,y=points.reduce((v,k)=>v+k.y*H,0)/points.length;
@@ -355,7 +383,7 @@ function spawnTarget(now){
 }
 function record(t,outcome,now,hand='',quality=null){const reaction=outcome==='miss_green'?null:Math.max(0,Math.round(now-t.born));const basePoints=outcome==='hit_green'?greenPoints(reaction):outcome==='hit_red'?-RED_PENALTY:0;const delta=quality?Math.round(basePoints*quality.factor):basePoints;if(quality&&quality.reasons.length){shuffleFeedback={now,text:quality.reasons.join(' · ')+' · −'+(basePoints-delta)+' pts'};}score=Math.max(0,score+delta);if(outcome==='hit_green')hits++;if(outcome==='hit_red')redHits++;if(outcome==='miss_green')misses++;
   events.push({game_mode:activeMode,difficulty:activeDifficulty,duration_s:sessionDuration/1000,event:events.length+1,active_at_spawn:t.active_at_spawn,target_id:t.id,target_color:t.kind,outcome,hand,reaction_ms:reaction??'',points_delta:delta,base_points:basePoints,form_penalty:quality?basePoints-delta:0,form_reason:quality?quality.reasons.join('; '):'',body_scale_ratio:quality?.ratio?.toFixed(3)??'',torso_lean_deg:quality?.lean?.toFixed(1)??'',full_pose_fraction:quality?.visibility?.toFixed(2)??'',score_after:score,target_x:Math.round(t.x),target_y:Math.round(t.y),elapsed_ms:Math.round(now-started)});
-  flashes.push({x:t.x,y:t.y,time:now,color:quality&&quality.factor<1?'#ffb15f':outcome==='hit_red'?'#ff696f':outcome==='hit_green'?'#6bffbd':'#ffb15f',label:delta>0?'+'+delta:delta<0?String(delta):'MISS'});targets=targets.filter(v=>v.id!==t.id);
+  flashes.push({x:t.x,y:t.y,time:performance.now(),color:quality&&quality.factor<1?'#ffb15f':outcome==='hit_red'?'#ff696f':outcome==='hit_green'?'#6bffbd':'#ffb15f',label:delta>0?'+'+delta:delta<0?String(delta):'MISS'});targets=targets.filter(v=>v.id!==t.id);
 }
 function finish(now,aborted=false){if(!playing)return;const newRecord=!aborted&&saveRecord();playing=false;shuffleLayout=null;sessionEnd=now;targets=[];updateStats(now);buttons();const times=events.filter(e=>e.outcome==='hit_green').map(e=>e.reaction_ms);overlay(aborted?'Session stopped':newRecord?'New personal best!':'Time!',`${score.toLocaleString()} points · ${activeMode==='memory'?memoryRounds+' sequences · longest '+memoryLongest+' · '+redHits+' wrong selections':hits+' green hits · '+redHits+' red hits · '+misses+' missed greens'} · ${times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms average':'No scored hits'}. Press Start game to play again.`);status('Session complete. Export the target events with Download CSV.')}
 let freshPose=false;
@@ -379,19 +407,22 @@ function gameStep(now){
     }
   }
   if(!freshPose){updateStats(now);return}
-  const hands=handsFromPose();
-  for(const hand of hands){
-    for(const t of [...targets]){
+  const candidates=[];
+  for(const hand of collisionCurrent?.hands||[]){
+    for(const t of targets){
       if(now-t.born<MIN_SPAWN_GRACE)continue;
       const threshold=RADIUS+(t.kind==='green'?GREEN_HIT_PADDING:RED_HIT_PADDING);
-      // Touching with any visible pose hand point or their center qualifies. Only score once per target.
-      const inside=hand.points.some(p=>Math.hypot(p.x-t.x,p.y-t.y)<=threshold);
-      const prior=prevHands[hand.hand];
-      const previouslyOutside=!!prior&&prior.every(p=>Math.hypot(p.x-t.x,p.y-t.y)>threshold);
-      if(inside&&previouslyOutside&&targets.some(v=>v.id===t.id)){const quality=activeMode==='fullclassic'&&t.kind==='green'?shuffleQuality(now):null;record(t,t.kind==='green'?'hit_green':'hit_red',now,hand.hand,quality);break}
+      const at=rawContact(hand,t,threshold,now,true);
+      if(at!==null)candidates.push({hand:hand.hand,t,at});
     }
   }
-  prevHands=Object.fromEntries(hands.map(h=>[h.hand,h.points.map(p=>({x:p.x,y:p.y}))]));
+  candidates.sort((a,b)=>a.at-b.at);
+  const scoredHands=new Set();
+  for(const c of candidates){
+    if(scoredHands.has(c.hand)||!targets.some(t=>t.id===c.t.id))continue;
+    const quality=activeMode==='fullclassic'&&c.t.kind==='green'?shuffleQuality(now):null;
+    record(c.t,c.t.kind==='green'?'hit_green':'hit_red',c.at,c.hand,quality);scoredHands.add(c.hand);
+  }
   updateStats(now);
 }
 function draw(now){ctx.clearRect(0,0,W,H);ctx.fillStyle='#101b2d';ctx.fillRect(0,0,W,H);
@@ -418,21 +449,21 @@ function draw(now){ctx.clearRect(0,0,W,H);ctx.fillStyle='#101b2d';ctx.fillRect(0
 }
 function loop(now){
   freshPose=false;
-  if(lastInfer&&now-lastInfer>300){filteredPose=[];prevHands={}}
+  if(lastInfer&&now-lastInfer>300){filteredPose=[];poseResults=null;prevHands={};collisionPrevious=null;collisionCurrent=null}
   // MediaPipe detectForVideo is synchronous: don't let it monopolize the iPad main thread.
   if(modelReady&&video.readyState>=2&&video.currentTime!==lastVideoTime&&now-lastInfer>=frameInterval){
     try{
       const t0=performance.now();const result=landmarker.detectForVideo(video,t0);
       inferenceMs=performance.now()-t0;poseResults=result;smoothLandmarks(result);freshPose=true;
-      lastVideoTime=video.currentTime;lastInfer=performance.now();poseFrames++;
+      lastVideoTime=video.currentTime;lastInfer=performance.now();captureCollisionFrame(lastInfer);poseFrames++;
       if(!fpsSince)fpsSince=lastInfer;
       if(lastInfer-fpsSince>=1200){poseFPS=poseFrames*1000/(lastInfer-fpsSince);poseFrames=0;fpsSince=lastInfer}
       if(lastInfer-trackingStatusAt>=650){const visible=handsFromPose();$('tracking').textContent=filteredPose.length?`${visible.length} hand(s) tracked · full-body pose active`:'Looking for body pose. Keep your body and hands in frame.';$('diagnostics').textContent=`Pose: ${poseFPS.toFixed(1)} FPS · inference ${Math.round(inferenceMs)} ms · ${$('trackingMode').value} mode · ${activeDelegate}`;trackingStatusAt=lastInfer}
-    }catch(e){status('Pose inference error: '+e.message)}
+    }catch(e){collisionPrevious=null;collisionCurrent=null;poseResults=null;filteredPose=[];status('Pose inference error: '+e.message)}
   }
   const gameNow=performance.now();advanceCountdown(gameNow);gameStep(gameNow);draw(gameNow);requestAnimationFrame(loop)
 }
-$('cameraBtn').addEventListener('click',async()=>{const btn=$('cameraBtn');btn.disabled=true;status('Requesting camera access and loading pose model…');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Webcam access requires HTTPS or localhost.');const smooth=$('trackingMode').value==='smooth';frameInterval=smooth?85:40;
+$('cameraBtn').addEventListener('click',async()=>{const btn=$('cameraBtn');btn.disabled=true;status('Requesting camera access and loading pose model…');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Webcam access requires HTTPS or localhost.');const smooth=$('trackingMode').value==='smooth';frameInterval=smooth?55:25;
   stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:smooth?640:960},height:{ideal:smooth?360:540},frameRate:{ideal:smooth?24:30},facingMode:'user'},audio:false});video.srcObject=stream;await video.play();
   const vision=await FilesetResolver.forVisionTasks(WASM);activeDelegate=$('delegateMode').value;
   try{landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL[$('trackingMode').value],delegate:activeDelegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5})}
@@ -442,10 +473,10 @@ function advanceCountdown(now){
   if(countdownUntil){
     if(requiresFullBody()&&!fullBodyVisible(now)){countdownUntil=0;shuffleSetup=true;shuffleStable=0;shuffleLayout=null;overlay('Full body check','Tracking lost. Step back until your entire body is visible.');status('Countdown reset.');buttons();return}
     if(now<countdownUntil){const label=String(Math.ceil((countdownUntil-now)/1000));if(label!==lastCountdownLabel){lastCountdownLabel=label;overlay(label,requiresFullBody()?'Keep your full body in view.':'Get ready! Keep your hands in view.')}return}
-    countdownUntil=0;started=now;ended=now+sessionDuration;nextSpawn=now+650;prevHands={};playing=true;goUntil=now+600;overlay('GO!',activeMode==='memory'?'Watch the sequence!':activeMode==='shuffle'?'Shuffle left and right!':'Reach for green!');if(activeMode==='shuffle')activateShuffle(now,0);if(activeMode==='memory')memoryInit(now+600);status(activeMode==='memory'?'Watch the sequence, then repeat it.':activeMode==='shuffle'?'Shuffle to the green target, then switch sides.':activeMode==='fullclassic'?'Hit green, avoid red, and maintain full-body positioning.':'Game running. Hit green quickly; avoid red.');buttons();updateStats(now);
+    countdownUntil=0;started=now;ended=now+sessionDuration;nextSpawn=now+650;prevHands={};collisionPrevious=null;collisionCurrent=null;playing=true;goUntil=now+600;overlay('GO!',activeMode==='memory'?'Watch the sequence!':activeMode==='shuffle'?'Shuffle left and right!':'Reach for green!');if(activeMode==='shuffle')activateShuffle(now,0);if(activeMode==='memory')memoryInit(now+600);status(activeMode==='memory'?'Watch the sequence, then repeat it.':activeMode==='shuffle'?'Shuffle to the green target, then switch sides.':activeMode==='fullclassic'?'Hit green, avoid red, and maintain full-body positioning.':'Game running. Hit green quickly; avoid red.');buttons();updateStats(now);
   }else if(goUntil&&now>=goUntil){goUntil=0;overlay('','',false)}
 }
-$('startBtn').addEventListener('click',()=>{if(!modelReady||playing||countdownUntil||shuffleSetup)return;activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;shuffleStable=0;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};goUntil=0;if(requiresFullBody()){shuffleSetup=true;overlay('Full body check','Stand centered with your head, hands and feet visible.');status('Checking full-body tracking…');updateStats();buttons();return}countdownUntil=performance.now()+3000;lastCountdownLabel='3';overlay('3','Get ready! Keep your hands in view.');status('Get ready…');updateStats();buttons()});
+$('startBtn').addEventListener('click',()=>{if(!modelReady||playing||countdownUntil||shuffleSetup)return;activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;shuffleStable=0;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};collisionPrevious=null;collisionCurrent=null;goUntil=0;if(requiresFullBody()){shuffleSetup=true;overlay('Full body check','Stand centered with your head, hands and feet visible.');status('Checking full-body tracking…');updateStats();buttons();return}countdownUntil=performance.now()+3000;lastCountdownLabel='3';overlay('3','Get ready! Keep your hands in view.');status('Get ready…');updateStats();buttons()});
 $('stopBtn').addEventListener('click',()=>{if(countdownUntil||shuffleSetup){shuffleSetup=false;shuffleLayout=null;shuffleStable=0;countdownUntil=0;goUntil=0;overlay('Camera ready','Keep both hands in view, then select Start game.');status('Countdown cancelled. Ready to play.');buttons();updateStats();return}goUntil=0;finish(performance.now(),true)});
 $('fsStartBtn').addEventListener('click',()=>$('startBtn').click());
 $('fsStopBtn').addEventListener('click',()=>$('stopBtn').click());
@@ -455,6 +486,7 @@ $('csvBtn').addEventListener('click',()=>{if(!events.length)return;const headers
 $('exportRecords').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='reach-personal-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)});
 $('importRecords').addEventListener('click',()=>$('recordsFile').click());
 $('recordsFile').addEventListener('change',async()=>{const file=$('recordsFile').files[0];if(!file)return;try{if(file.size>1000000)throw Error('File too large');const data=JSON.parse(await file.text());if(data.version!==1)throw Error('Unsupported record version');const imported=cleanRecords(data.records);for(const [k,v] of Object.entries(imported))records[k]=mergeRecord(records[k],v);persistRecords();renderRecords();$('recordStatus').textContent=storageOK?'Records merged successfully.':'Records merged in memory only. Export JSON to save.';}catch(e){$('recordStatus').textContent='Import failed: '+e.message}finally{$('recordsFile').value=''}});
+$('visualAlpha').addEventListener('input',()=>{visualAlpha=Number($('visualAlpha').value);$('alphaValue').textContent=visualAlpha.toFixed(2)});
 $('gameMode').addEventListener('change',updateSetup);$('difficulty').addEventListener('change',updateSetup);$('duration').addEventListener('change',()=>{renderRecords();if(!playing&&!countdownUntil){const display=Number($('duration').value).toFixed(1);$('time').textContent=display;$('fsTime').textContent=display;}});updateSetup();if(!storageOK)$('recordStatus').textContent='Browser storage unavailable or unreadable. Export JSON to save records.';
 window.addEventListener('pagehide',()=>stream?.getTracks().forEach(t=>t.stop()));
 $('trackingMode').value=/iPad|iPhone|iPod|Macintosh.*Mobile/i.test(navigator.userAgent)?'smooth':'standard';buttons();requestAnimationFrame(loop);
