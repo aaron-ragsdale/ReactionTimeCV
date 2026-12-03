@@ -127,7 +127,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div class="fullscreen-hud" aria-live="off"><div class="hud-stat"><span>Time</span><strong id="fsTime">30.0</strong></div><div class="hud-stat"><span>Score</span><strong id="fsScore">0</strong></div><div class="hud-stat"><span>Green</span><strong id="fsHits">0</strong></div><div class="hud-stat"><span>Red</span><strong id="fsRedHits">0</strong></div><div class="hud-stat"><span>Misses</span><strong id="fsMisses">0</strong></div></div>
 <div class="fullscreen-actions"><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
 <div class="controls"><button id="cameraBtn">Enable camera</button><label class="check" style="margin-left:0">Tracking mode <select id="trackingMode" aria-label="Tracking performance" style="background:#293950;color:white;border:1px solid #465771;border-radius:8px;padding:9px"><option value="smooth">Smooth (iPad)</option><option value="standard">Standard (Mac)</option></select></label><label class="check" style="margin-left:0">Processor <select id="delegateMode" aria-label="Pose tracking processor" style="background:#293950;color:white;border:1px solid #465771;border-radius:8px;padding:9px"><option value="GPU">GPU (default)</option><option value="CPU">CPU (alternative)</option></select></label><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
-<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual only. Hit detection always uses raw tracking.</p></div><p id="diagnostics" style="margin-top:7px">Choose Smooth on iPad; try CPU if GPU tracking remains jittery. Refresh to change processor.</p><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
+<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use raw tracking.</p></div><p id="diagnostics" style="margin-top:7px">Choose Smooth on iPad; try CPU if GPU tracking remains jittery. Refresh to change processor.</p><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
 <section class="panel records-panel"><div class="records-heading"><h3>Personal records</h3><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div><p id="recordSelection"></p><div class="record-grid"><div><small>Highest score</small><strong id="recordScore">—</strong></div><div><small>Most hits</small><strong id="recordHits">—</strong></div><div><small>Best avg. time</small><strong id="recordTime">—</strong></div><div><small id="recordExtraLabel">Sessions</small><strong id="recordExtra">—</strong></div></div><p id="recordStatus" role="status">Records stay in this browser. Export JSON to back them up.</p><details><summary>All personal records</summary><div id="recordTable"></div></details></section><p class="privacy">Privacy: pose inference runs locally in your browser. No camera frames are uploaded by this app. On first load, your browser downloads the MediaPipe JavaScript/WASM and model from public hosting; no account or paid API is needed.</p>
 </main>
 <script type="module">
@@ -159,6 +159,7 @@ syncDemoVisibility();renderRecords();
 if(!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent))$('messageText').textContent=switchMode?'Follow the changing color, shape and hand rules.':memoryMode?'Watch the pattern and reproduce it with your hand.':(shuffle||fullClassic)?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':modelReady?'Stand back, keep both hands in view, then select Start game.':'Enable your camera, stand back and reach for the targets without touching the screen.';
 }
 
+const HAND_CURSOR_RADIUS=18;
 const GREEN_HIT_PADDING=22,RED_HIT_PADDING=8;
 // Exponential smoothing: larger weights follow motion faster, smaller weights reduce jitter.
 let visualAlpha=.85; // Display only; hit detection uses unsmoothed model output.
@@ -192,10 +193,11 @@ function handsFromPose(){
   const output=[];
   for(const [hand,ids] of Object.entries(HAND_IDS)){
     const [wrist,...fingers]=ids.map(i=>pts[i]);
-    const points=[wrist,...fingers].map((p,i)=>usable(p)?{id:ids[i],x:(1-p.x)*W,y:p.y*H}:null).filter(Boolean);
+    const points=fingers.filter(usable);
+    if(!points.length&&usable(wrist))points.push(wrist);
     if(!points.length)continue;
-    const center={x:points.reduce((n,p)=>n+p.x,0)/points.length,y:points.reduce((n,p)=>n+p.y,0)/points.length};
-    output.push({hand,points:[{...center,id:'center'},...points],x:center.x,y:center.y});
+    const center={x:points.reduce((n,p)=>n+(1-p.x)*W,0)/points.length,y:points.reduce((n,p)=>n+p.y*H,0)/points.length};
+    output.push({hand,points:[{...center,id:'center'}],x:center.x,y:center.y});
   }
   return output;
 }
@@ -298,7 +300,7 @@ function shuffleStep(now){
   const t=targets[0];if(!t||now-t.born<MIN_SPAWN_GRACE)return;
   // During play only the contacting hand needs to be visible. Accept wrist or finger
   // landmarks independently, even if the opposite hand or feet are out of frame.
-  const threshold=RADIUS+28;
+  const threshold=RADIUS+HAND_CURSOR_RADIUS+10;
   for(const hand of collisionCurrent?.hands||[]){
     const at=rawContact(hand,t,threshold,now,false);
     if(at!==null){const quality=shuffleQuality(now);record(t,'hit_green',at,hand.hand,quality);shuffleQualitySamples=[];activateShuffle(now,1-shuffleSide);return}
@@ -333,11 +335,11 @@ if(now<m.phaseAt)return;
 if(m.phase==='preview'){if(now-m.phaseAt>=m.seq.length*m.c.beat+400)memoryRecall(now);return}
 if(m.phase==='success'){if(now-m.phaseAt>=850)memoryRound(now,m.seq.length+1);return}
 if(!freshPose){if(now-lastInfer>Math.max(250,frameInterval*3)){m.contacts={};m.locked={left:true,right:true}}return}
-const p=poseResults?.landmarks?.[0];
-for(const [hand,ids] of Object.entries(HAND_IDS)){
-const points=ids.map(i=>p?.[i]).filter(usable);if(!points.length){delete m.contacts[hand];m.locked[hand]=true;continue}
-const x=points.reduce((v,k)=>v+(1-k.x)*W,0)/points.length,y=points.reduce((v,k)=>v+k.y*H,0)/points.length;
-let dot=-1,best=Infinity;m.dots.forEach((d,i)=>{const dist=Math.hypot(d.x-x,d.y-y);if(dist<best&&dist<=38){dot=i;best=dist}});
+const cursors=collisionCurrent?.hands||[];
+for(const hand of Object.keys(HAND_IDS)){
+const cursor=cursors.find(h=>h.hand===hand);if(!cursor){delete m.contacts[hand];m.locked[hand]=true;continue}
+const {x,y}=cursor;
+let dot=-1,best=Infinity;m.dots.forEach((d,i)=>{const dist=Math.hypot(d.x-x,d.y-y);if(dist<best&&dist<=30+HAND_CURSOR_RADIUS){dot=i;best=dist}});
 if(dot<0){delete m.contacts[hand];m.locked[hand]=false;continue}
 if(m.locked[hand])continue;
 let c=m.contacts[hand];if(!c||c.dot!==dot||now-c.last>Math.max(200,frameInterval*2.5)){c={dot,since:now,last:now};m.contacts[hand]=c}else c.last=now;
@@ -460,7 +462,7 @@ if(!freshPose)return;
 const candidates=[];
 for(const hand of collisionCurrent?.hands||[]){
 if(!g.armed[hand.hand]){if(g.board.every(t=>hand.points.every(p=>Math.hypot(p.x-t.x,p.y-t.y)>53)))g.armed[hand.hand]=true;continue;}
-for(const t of g.board){if(now-t.born<MIN_SPAWN_GRACE)continue;const at=rawContact(hand,t,49,now,true);if(at!==null)candidates.push({hand:hand.hand,t,at})}
+for(const t of g.board){if(now-t.born<MIN_SPAWN_GRACE)continue;const at=rawContact(hand,t,35+HAND_CURSOR_RADIUS,now,true);if(at!==null)candidates.push({hand:hand.hand,t,at})}
 }
 candidates.sort((a,b)=>a.at-b.at);if(!candidates.length)return;
 const {hand,t,at}=candidates[0],correct=switchMatches(t,g.rule,hand),rt=Math.max(0,Math.round(at-t.born)),base=correct?greenPoints(rt):0;
@@ -530,7 +532,7 @@ function gameStep(now){
   for(const hand of collisionCurrent?.hands||[]){
     for(const t of targets){
       if(now-t.born<MIN_SPAWN_GRACE)continue;
-      const threshold=RADIUS+(t.kind==='green'?GREEN_HIT_PADDING:RED_HIT_PADDING);
+      const threshold=RADIUS+HAND_CURSOR_RADIUS+(t.kind==='green'?Math.max(0,GREEN_HIT_PADDING-HAND_CURSOR_RADIUS):0);
       const at=rawContact(hand,t,threshold,now,true);
       if(at!==null)candidates.push({hand:hand.hand,t,at});
     }
@@ -551,12 +553,13 @@ function draw(now){ctx.clearRect(0,0,W,H);ctx.fillStyle='#101b2d';ctx.fillRect(0
     for(const pts of filteredPose){
       for(const c of PoseLandmarker.POSE_CONNECTIONS){
         const a=pts[c.start],b=pts[c.end];if(!usable(a)||!usable(b))continue;
+        if([17,18,19,20,21,22].includes(c.start)||[17,18,19,20,21,22].includes(c.end))continue;
         ctx.beginPath();ctx.moveTo((1-a.x)*W,a.y*H);ctx.lineTo((1-b.x)*W,b.y*H);ctx.stroke();
       }
       for(const [i,p] of pts.entries()){
         if(!usable(p))continue;
-        const handPoint=[15,16,17,18,19,20,21,22].includes(i);
-        ctx.fillStyle=handPoint?'#8cf7ff':'#77efb5';ctx.beginPath();ctx.arc((1-p.x)*W,p.y*H,handPoint?7:3.5,0,Math.PI*2);ctx.fill();
+        if([15,16,17,18,19,20,21,22].includes(i))continue;
+        ctx.fillStyle='#77efb5';ctx.beginPath();ctx.arc((1-p.x)*W,p.y*H,3.5,0,Math.PI*2);ctx.fill();
       }
     }
   }
@@ -565,7 +568,10 @@ function draw(now){ctx.clearRect(0,0,W,H);ctx.fillStyle='#101b2d';ctx.fillRect(0
   if(activeMode==='shuffle')drawShuffleStations();
   for(const t of targets){const pulse=1+.05*Math.sin(now/110),green=t.kind==='green';ctx.shadowBlur=30;ctx.shadowColor=green?'#49e69a':'#ff566a';ctx.fillStyle=green?'rgba(26,223,132,.23)':'rgba(255,58,82,.24)';ctx.beginPath();ctx.arc(t.x,t.y,(RADIUS+13)*pulse,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=green?'#4af5a5':'#ff5268';ctx.beginPath();ctx.arc(t.x,t.y,RADIUS*pulse,0,Math.PI*2);ctx.fill();ctx.fillStyle=green?'#0f583e':'#661a2b';ctx.beginPath();ctx.arc(t.x,t.y,12,0,Math.PI*2);ctx.fill();const remaining=Math.max(0,(t.expires-now)/t.lifetime);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.beginPath();ctx.arc(t.x,t.y,RADIUS+8,-Math.PI/2,-Math.PI/2+remaining*2*Math.PI);ctx.stroke()}
   flashes=flashes.filter(f=>now-f.time<650);for(const f of flashes){const age=now-f.time;ctx.globalAlpha=1-age/650;ctx.strokeStyle=f.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,RADIUS+15+age/13,0,Math.PI*2);ctx.stroke();ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.fillStyle=f.color;ctx.fillText(f.label,f.x,f.y-65-age/20);ctx.globalAlpha=1}
-  if(requiresFullBody()&&playing)drawShuffleFeedback(now);
+  if($('poseCheck').checked){
+     ctx.save();for(const h of handsFromPose()){ctx.fillStyle='rgba(140,247,255,.65)';ctx.strokeStyle='#e2fcff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(h.x,h.y,HAND_CURSOR_RADIUS,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.restore();
+   }
+   if(requiresFullBody()&&playing)drawShuffleFeedback(now);
 }
 function loop(now){
   freshPose=false;
