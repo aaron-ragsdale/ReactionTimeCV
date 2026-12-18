@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>REACH! v11 | Full Body Pose Reaction Game</title>
+<title>REACH! v12 | Full Body Pose Reaction Game</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f7fafc;background:#0b1220}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -30%,#1e3860,#0b1220 70%)}main{max-width:1160px;margin:0 auto;padding:22px}
@@ -57,6 +57,8 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 @media(prefers-reduced-motion:reduce){.shuffle-hit-left,.shuffle-hit-right{opacity:0}.shuffle-right{opacity:.45}}
 .records-panel{margin-top:14px}.records-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.records-actions{display:flex;gap:6px}.records-actions button{font-size:12px;padding:7px 10px}.record-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.record-grid>div{background:#101b2d;border-radius:9px;padding:10px}.record-grid small{display:block;color:#aabbd1;font-size:11px}.record-grid strong{display:block;font-size:21px;color:#65f2b6;margin-top:4px}.records-panel details{margin-top:12px;font-size:13px;color:#c5d3e1}.records-panel summary{cursor:pointer}.record-table-wrap{overflow:auto}.record-table-wrap table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px;text-align:left}.record-table-wrap td,.record-table-wrap th{padding:7px;border-bottom:1px solid #30435b;white-space:nowrap}@media(max-width:600px){.record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .visual-smoothing{margin:12px 0}.visual-smoothing label,.alpha-labels{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#b8c7da}.visual-smoothing output{color:#65f2b6;font-weight:700}.visual-smoothing input{width:100%;accent-color:#65f2b6;margin:8px 0 2px}.visual-smoothing p{font-size:11px;margin-top:5px}
+/* Camera performance controls */
+.perf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.perf-grid>div{background:#101b2d;border-radius:8px;padding:8px}.perf-grid small{display:block;font-size:11px;color:#aabbd1}.perf-grid strong{display:block;font-size:15px;color:#65f2b6;margin-top:3px;font-variant-numeric:tabular-nums}.perf-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.perf-actions button{font-size:12px;padding:7px 10px}.perf-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -126,14 +128,15 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <button class="fullscreen-toggle" id="fullscreenBtn" type="button" aria-label="Enter full screen">⛶ Full Screen</button>
 <div class="fullscreen-hud" aria-live="off"><div class="hud-stat"><span>Time</span><strong id="fsTime">30.0</strong></div><div class="hud-stat"><span>Score</span><strong id="fsScore">0</strong></div><div class="hud-stat"><span>Green</span><strong id="fsHits">0</strong></div><div class="hud-stat"><span>Red</span><strong id="fsRedHits">0</strong></div><div class="hud-stat"><span>Misses</span><strong id="fsMisses">0</strong></div></div>
 <div class="fullscreen-actions"><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
-<div class="controls"><button id="cameraBtn">Enable camera</button><label class="check" style="margin-left:0">Tracking mode <select id="trackingMode" aria-label="Tracking performance" style="background:#293950;color:white;border:1px solid #465771;border-radius:8px;padding:9px"><option value="smooth">Smooth (iPad)</option><option value="standard">Standard (Mac)</option></select></label><label class="check" style="margin-left:0">Processor <select id="delegateMode" aria-label="Pose tracking processor" style="background:#293950;color:white;border:1px solid #465771;border-radius:8px;padding:9px"><option value="GPU">GPU (default)</option><option value="CPU">CPU (alternative)</option></select></label><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
-<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use raw tracking.</p></div><p id="diagnostics" style="margin-top:7px">Choose Smooth on iPad; try CPU if GPU tracking remains jittery. Refresh to change processor.</p><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
+<div class="controls"><button id="cameraBtn">Enable camera</button><label class="check" style="margin-left:0">Tracking mode <select id="trackingMode" aria-label="Tracking performance" style="background:#293950;color:white;border:1px solid #465771;border-radius:8px;padding:9px"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label class="check" style="margin-left:0">Processor <select id="delegateMode" aria-label="Pose tracking processor" style="background:#293950;color:white;border:1px solid #465771;border-radius:8px;padding:9px"><option value="GPU">GPU (default)</option><option value="CPU">CPU (alternative)</option></select></label><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
+<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use raw tracking.</p></div><div class="game-setup"><h3>Camera & performance</h3><div class="setup-fields perf-settings"><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive (experimental)</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred</option><option value="main">Main thread (baseline)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Rendering / tracking FPS</small><strong id="actualFPS">—</strong></div><div><small>Inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable camera to measure live performance. Lighting is estimated from the image, not a lux sensor.</p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button><button id="cameraStop" disabled>Stop camera</button></div></div><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
 <section class="panel records-panel"><div class="records-heading"><h3>Personal records</h3><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div><p id="recordSelection"></p><div class="record-grid"><div><small>Highest score</small><strong id="recordScore">—</strong></div><div><small>Most hits</small><strong id="recordHits">—</strong></div><div><small>Best avg. time</small><strong id="recordTime">—</strong></div><div><small id="recordExtraLabel">Sessions</small><strong id="recordExtra">—</strong></div></div><p id="recordStatus" role="status">Records stay in this browser. Export JSON to back them up.</p><details><summary>All personal records</summary><div id="recordTable"></div></details></section><p class="privacy">Privacy: pose inference runs locally in your browser. No camera frames are uploaded by this app. On first load, your browser downloads the MediaPipe JavaScript/WASM and model from public hosting; no account or paid API is needed.</p>
 </main>
 <script type="module">
 import {PoseLandmarker,FilesetResolver} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs';
 const MODEL={smooth:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',standard:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'};
 const WASM='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm';
+const VISION_URL='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs';
 let sessionDuration=30000;
 const W=960,H=540,RADIUS=35,MIN_SPAWN_GRACE=160,RED_PENALTY=300;
 // Keep target density manageable while retaining simultaneous distractors.
@@ -168,14 +171,15 @@ const randomBetween=(min,max)=>min+Math.random()*(max-min);
 function nextGap(){const r=Math.random();return gameConfig.gap*(r<.20?randomBetween(160,340):r<.82?randomBetween(420,930):randomBetween(1000,1450))}
 const $=id=>document.getElementById(id);const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let filteredPose=[];
-let activeDelegate='GPU',inferenceMs=0,poseFPS=0,poseFrames=0,fpsSince=0,trackingStatusAt=0,frameInterval=75,landmarker=null,stream=null,poseResults=null,modelReady=false,playing=false,started=0,ended=0,targets=[],nextSpawn=0,lastInfer=0,lastVideoTime=-1,prevHands={},events=[],hits=0,misses=0,redHits=0,score=0,sessionEnd=0,flashes=[],nextId=1;
+let activeDelegate='GPU',inferenceMs=0,poseFPS=0,poseFrames=0,fpsSince=0,trackingStatusAt=0,frameInterval=40,landmarker=null,stream=null,poseResults=null,modelReady=false,playing=false,started=0,ended=0,targets=[],nextSpawn=0,lastInfer=0,lastVideoTime=-1,prevHands={},events=[],hits=0,misses=0,redHits=0,score=0,sessionEnd=0,flashes=[],nextId=1;
 let countdownUntil=0,lastCountdownLabel='',goUntil=0;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function syncDemoVisibility(){const ready=!$('overlay').classList.contains('hidden')&&!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent);const mode=$('gameMode').value;$('playDemo').hidden=!ready||mode==='shuffle'||mode==='memory'||mode==='switch';$('switchDemo').hidden=!ready||mode!=='switch';$('shuffleDemo').hidden=!ready||mode!=='shuffle';$('memoryDemo').hidden=!ready||mode!=='memory';}
 function overlay(title,description,show=true){$('overlay').classList.toggle('counting',!!countdownUntil||!!goUntil);$('messageTitle').textContent=title;$('messageText').textContent=description;$('overlay').classList.toggle('hidden',!show);syncDemoVisibility();}
 function status(s){$('status').textContent=s}
-function buttons(){const busy=playing||!!countdownUntil||shuffleSetup;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing;$('delegateMode').disabled=modelReady||playing;$('fsStartBtn').disabled=!modelReady||busy;$('fsStopBtn').disabled=!busy;$('startBtn').disabled=!modelReady||busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing;$('csvBtn').disabled=events.length===0}
-function updateStats(now=performance.now()){$('time').textContent=(playing?Math.max(0,(ended-now)/1000):sessionEnd?0:Number($('duration').value)).toFixed(1);$('score').textContent=score.toLocaleString();$('hits').textContent=hits;$('redHits').textContent=redHits;$('misses').textContent=misses;$('fsTime').textContent=$('time').textContent;$('fsScore').textContent=$('score').textContent;$('fsHits').textContent=hits;$('fsRedHits').textContent=redHits;$('fsMisses').textContent=misses;const times=events.filter(e=>e.outcome==='hit_green').map(e=>e.reaction_ms);$('avg').textContent=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms':'—'}
+function buttons(){const busy=playing||!!countdownUntil||shuffleSetup;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing||cameraStarting;$('delegateMode').disabled=modelReady||playing||cameraStarting;$('cameraResolution').disabled=modelReady||playing||cameraStarting;$('engineMode').disabled=modelReady||playing||cameraStarting;$('lightMode').disabled=busy||cameraStarting;$('cameraStop').disabled=!modelReady||busy||cameraStarting;$('perfExport').disabled=!perfSamples.length;$('fsStartBtn').disabled=!modelReady||busy;$('fsStopBtn').disabled=!busy;$('startBtn').disabled=!modelReady||busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing||cameraStarting;$('csvBtn').disabled=events.length===0}
+let lastStatsAt=-Infinity;
+function updateStats(now=performance.now()){if(playing&&now-lastStatsAt<90)return;lastStatsAt=now;$('time').textContent=(playing?Math.max(0,(ended-now)/1000):sessionEnd?0:Number($('duration').value)).toFixed(1);$('score').textContent=score.toLocaleString();$('hits').textContent=hits;$('redHits').textContent=redHits;$('misses').textContent=misses;$('fsTime').textContent=$('time').textContent;$('fsScore').textContent=$('score').textContent;$('fsHits').textContent=hits;$('fsRedHits').textContent=redHits;$('fsMisses').textContent=misses;const times=events.filter(e=>e.outcome==='hit_green').map(e=>e.reaction_ms);$('avg').textContent=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms':'—'}
 // Single body model, with anatomically stable left/right hand IDs.
 const HAND_IDS={left:[15,17,19,21],right:[16,18,20,22]};
 const usable=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??0)>=.55&&(p.presence??1)>=.5&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1;
@@ -276,23 +280,23 @@ function captureCollisionFrame(now){
   const next={time:now,hands:handsFromPose()};collisionPrevious=collisionCurrent;collisionCurrent=next;
 }
 function rawContact(hand,t,r,now,requireEntry=true){
-  const previous=collisionPrevious,cur=collisionCurrent;if(!cur)return null;
+  const previous=collisionPrevious,cur=collisionCurrent;if(!cur||cur.time<t.born+MIN_SPAWN_GRACE||cur.time>now)return null;
   const prior=previous?.hands.find(h=>h.hand===hand.hand);
   const dt=previous?cur.time-previous.time:0;
   const continuous=!!prior&&dt>0&&dt<=Math.min(180,Math.max(100,frameInterval*2.5));
   let earliest=null;
   for(const p of hand.points){
     const inside=Math.hypot(p.x-t.x,p.y-t.y)<=r;
-    const q=continuous?prior.points.find(v=>v.id===p.id):null;
+    const q=continuous&&previous.time>=t.born?prior.points.find(v=>v.id===p.id):null;
     const outside=q&&Math.hypot(q.x-t.x,q.y-t.y)>r;
-    if(inside&&(!requireEntry||outside)){earliest=earliest===null?cur.time:Math.min(earliest,cur.time);}
+    if(inside&&(!requireEntry||outside)&&(!q||Math.hypot(p.x-q.x,p.y-q.y)<=Math.min(W*.32,Math.max(95,dt*3.5)))){earliest=earliest===null?cur.time:Math.min(earliest,cur.time);}
     // No bridging gaps, newly spawned targets or implausible one-frame landmark jumps.
     if(!q||!outside||previous.time<t.born+MIN_SPAWN_GRACE)continue;
     const travel=Math.hypot(p.x-q.x,p.y-q.y);
     if(travel>Math.min(W*.32,Math.max(95,dt*3.5)))continue;
     const u=segmentHit(q,p,t,r);if(u!==null){const at=previous.time+u*dt;earliest=earliest===null?at:Math.min(earliest,at);}
   }
-  return earliest===null?null:Math.max(t.born,Math.min(now,earliest));
+  return earliest===null||earliest>t.expires?null:Math.max(t.born+MIN_SPAWN_GRACE,Math.min(now,earliest));
 }
 function shuffleStep(now){
   if(!freshPose)return;
@@ -335,6 +339,7 @@ if(now<m.phaseAt)return;
 if(m.phase==='preview'){if(now-m.phaseAt>=m.seq.length*m.c.beat+400)memoryRecall(now);return}
 if(m.phase==='success'){if(now-m.phaseAt>=850)memoryRound(now,m.seq.length+1);return}
 if(!freshPose){if(now-lastInfer>Math.max(250,frameInterval*3)){m.contacts={};m.locked={left:true,right:true}}return}
+const observed=collisionCurrent?.time??now;if(observed<m.phaseAt||observed<m.stepAt)return;
 const cursors=collisionCurrent?.hands||[];
 for(const hand of Object.keys(HAND_IDS)){
 const cursor=cursors.find(h=>h.hand===hand);if(!cursor){delete m.contacts[hand];m.locked[hand]=true;continue}
@@ -342,8 +347,8 @@ const {x,y}=cursor;
 let dot=-1,best=Infinity;m.dots.forEach((d,i)=>{const dist=Math.hypot(d.x-x,d.y-y);if(dist<best&&dist<=30+HAND_CURSOR_RADIUS){dot=i;best=dist}});
 if(dot<0){delete m.contacts[hand];m.locked[hand]=false;continue}
 if(m.locked[hand])continue;
-let c=m.contacts[hand];if(!c||c.dot!==dot||now-c.last>Math.max(200,frameInterval*2.5)){c={dot,since:now,last:now};m.contacts[hand]=c}else c.last=now;
-if(now-c.since>=MEMORY_DWELL){m.locked[hand]=true;delete m.contacts[hand];memoryEvent(now,hand,dot,now-c.since);return}
+let c=m.contacts[hand];if(!c||c.dot!==dot||observed-c.last>Math.max(200,frameInterval*2.5)){c={dot,since:observed,last:observed};m.contacts[hand]=c}else c.last=observed;
+if(observed-c.since>=MEMORY_DWELL){m.locked[hand]=true;delete m.contacts[hand];memoryEvent(observed,hand,dot,observed-c.since);return}
 }
 }
 function drawMemory(now){
@@ -573,27 +578,214 @@ function draw(now){ctx.clearRect(0,0,W,H);ctx.fillStyle='#101b2d';ctx.fillRect(0
    }
    if(requiresFullBody()&&playing)drawShuffleFeedback(now);
 }
+// Frame-driven tracking. Keep exactly one inference in flight; never queue camera frames.
+let cameraStarting=false,worker=null,workerURL=null,engine='main',generation=0,cameraCallback=null;
+let inferenceBusy=false,busySince=0,pendingPose=null,lastSubmitted=-1;
+let rawLight=null,lightAt=0,enhancing=false,perfSamples=[],perfSince=0;
+let cameraFrames=0,renderFrames=0,skippedFrames=0,handFrames=0,poseCount=0,latencies=[],ages=[],preprocessTimes=[];
+const sampleCanvas=document.createElement('canvas');sampleCanvas.width=64;sampleCanvas.height=36;
+const sampleCtx=sampleCanvas.getContext('2d',{willReadFrequently:true});
+const enhancedCanvas=document.createElement('canvas'),enhancedCtx=enhancedCanvas.getContext('2d',{willReadFrequently:true});
+function gammaCorrect(ctx,source,w,h,gamma){
+  ctx.drawImage(source,0,0,w,h);
+  const image=ctx.getImageData(0,0,w,h),d=image.data;
+  const lut=Uint8ClampedArray.from({length:256},(_,i)=>255*Math.pow(i/255,gamma));
+  for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
+  ctx.putImageData(image,0,0);
+}
+function measureLight(now){
+  if(now-lightAt<500&&rawLight!==null)return;
+  lightAt=now;try{sampleCtx.drawImage(video,0,0,64,36);const d=sampleCtx.getImageData(0,0,64,36).data;
+    let sum=0;for(let i=0;i<d.length;i+=4)sum+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+    const luma=sum/(d.length/4);rawLight=rawLight===null?luma:.6*rawLight+.4*luma;
+  }catch(e){rawLight=null}
+}
+function gammaForFrame(){
+  const mode=$('lightMode').value;
+  enhancing=mode==='on'||(mode==='auto'&&rawLight!==null&&(enhancing?rawLight<100:rawLight<75));
+  return enhancing?.65:1;
+}
+function resetTracking(){
+  filteredPose=[];poseResults=null;prevHands={};collisionPrevious=null;collisionCurrent=null;pendingPose=null;lastInfer=0;
+}
+function resetPerf(){
+  rawLight=null;lightAt=0;enhancing=false;perfSamples=[];perfSince=performance.now();
+  cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=0;latencies=[];ages=[];preprocessTimes=[];
+}
+function p95(xs){if(!xs.length)return null;const sorted=[...xs].sort((a,b)=>a-b);return sorted[Math.ceil(sorted.length*.95)-1]}
+function showPerf(now){
+  if(!modelReady||now-perfSince<1000)return;
+  const sec=(now-perfSince)/1000;
+  const sample={elapsed_ms:Math.round(now-cameraReadyAt),engine,delegate:activeDelegate,model:$('trackingMode').value,
+    camera_width:video.videoWidth,camera_height:video.videoHeight,camera_fps:+(cameraFrames/sec).toFixed(1),render_fps:+(renderFrames/sec).toFixed(1),pose_fps:+(poseCount/sec).toFixed(1),
+    inference_p95_ms:p95(latencies),frame_age_p95_ms:p95(ages),preprocess_p95_ms:p95(preprocessTimes),skipped_frames:skippedFrames,
+    both_hands_fraction:poseCount?handFrames/poseCount:null,luma:rawLight===null?null:Math.round(rawLight),enhancement:enhancing,light_mode:$('lightMode').value,playing,game_mode:activeMode};
+  perfSamples.push(sample);if(perfSamples.length>7200)perfSamples.shift();
+  const fmt=n=>n===null?'—':Math.round(n)+' ms';
+  $('actualCamera').textContent=sample.camera_width+'×'+sample.camera_height+' · '+sample.camera_fps+' fps';
+  $('actualFPS').textContent=sample.render_fps+' / '+sample.pose_fps;
+  $('actualLatency').textContent=fmt(sample.inference_p95_ms)+' / '+fmt(sample.frame_age_p95_ms);
+  $('actualLight').textContent=sample.luma===null?'—':sample.luma+' / 255 · '+(sample.luma<75?'Low':sample.luma<100?'Dim':'OK');
+  $('actualHands').textContent=sample.both_hands_fraction===null?'—':Math.round(sample.both_hands_fraction*100)+'%';
+  $('actualEngine').textContent=(engine==='worker'?'Worker':'Main')+' / '+activeDelegate;
+  $('tracking').textContent=filteredPose.length?handsFromPose().length+' hand(s) tracked · full-body pose active':'Looking for body pose. Keep your body and hands in frame.';
+  $('diagnostics').textContent=(enhancing?'Gamma enhancement active. ':'Raw frames. ')+sample.skipped_frames+' camera frames skipped · latency shown as 95th percentile; frame age starts at browser frame delivery.'+(sample.luma!==null&&sample.luma<75?' Add front lighting; avoid backlighting.':'');
+  $('perfExport').disabled=false;
+  cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=0;latencies=[];ages=[];preprocessTimes=[];perfSince=now;
+}
+let cameraReadyAt=0;
+function disposeWorker(){
+  if(worker)worker.terminate();worker=null;
+  if(workerURL)URL.revokeObjectURL(workerURL);workerURL=null;
+}
+async function buildMain(delegate){
+  const vision=await FilesetResolver.forVisionTasks(WASM);
+  const options={baseOptions:{modelAssetPath:MODEL[$('trackingMode').value],delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5};
+  try{landmarker=await PoseLandmarker.createFromOptions(vision,options);activeDelegate=delegate}
+  catch(e){if(delegate!=='GPU')throw e;options.baseOptions.delegate='CPU';landmarker=await PoseLandmarker.createFromOptions(vision,options);activeDelegate='CPU'}
+  engine='main';
+}
+function buildWorker(delegate){
+  const source=`
+import {PoseLandmarker,FilesetResolver} from "${VISION_URL}";
+${gammaCorrect.toString()}
+let model=null,canvas=null,ctx=null;
+self.onmessage=async({data:m})=>{
+  if(m.type==='init'){try{
+    const vision=await FilesetResolver.forVisionTasks(m.wasm);
+    model=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:m.model,delegate:m.delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+    self.postMessage({type:'ready'});
+  }catch(e){self.postMessage({type:'init-error',message:String(e)})}return}
+  if(m.type!=='frame')return;
+  const bitmap=m.bitmap;
+  try{
+    let input=bitmap;const prepStart=performance.now();
+    if(m.gamma!==1){if(!canvas||canvas.width!==bitmap.width||canvas.height!==bitmap.height){canvas=new OffscreenCanvas(bitmap.width,bitmap.height);ctx=canvas.getContext('2d',{willReadFrequently:true})}
+      gammaCorrect(ctx,bitmap,bitmap.width,bitmap.height,m.gamma);input=canvas}
+    const t0=performance.now(),result=model.detectForVideo(input,m.at),elapsed=performance.now()-t0;
+    self.postMessage({type:'result',at:m.at,landmarks:result.landmarks,inference:elapsed,prep:t0-prepStart});
+  }catch(e){self.postMessage({type:'frame-error',message:String(e)})}finally{bitmap.close()}
+};
+`;
+  return new Promise((resolve,reject)=>{
+    try{workerURL=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));worker=new Worker(workerURL,{type:'module'})}
+    catch(e){disposeWorker();reject(e);return}
+    const timer=setTimeout(()=>fail(Error('Worker initialization timed out')),15000);
+    function fail(e){clearTimeout(timer);disposeWorker();reject(e)}
+    worker.onerror=e=>fail(Error(e.message||'Worker unavailable'));
+    worker.onmessage=({data:m})=>{
+      if(m.type==='init-error'){fail(Error(m.message));return}
+      if(m.type!=='ready')return;
+      clearTimeout(timer);engine='worker';activeDelegate=delegate;
+      worker.onerror=e=>trackingFailure(e.message||'Worker failed');
+      worker.onmessage=({data:r})=>{if(r.type==='result')acceptResult(r);else if(r.type==='frame-error')trackingFailure(r.message)};
+      resolve();
+    };
+    worker.postMessage({type:'init',wasm:WASM,model:MODEL[$('trackingMode').value],delegate});
+  });
+}
+function acceptResult(result){
+  inferenceBusy=false;
+  if(!modelReady)return;
+  const now=performance.now();
+  latencies.push(result.inference);ages.push(now-result.at);preprocessTimes.push(result.prep);
+  // Discard very old frames instead of scoring a stale pose.
+  if(now-result.at>250){resetTracking();return}
+  if(pendingPose)skippedFrames++;
+  pendingPose=result;poseCount++;
+  const pts=result.landmarks?.[0];if(pts&&Object.values(HAND_IDS).every(ids=>ids.some(i=>usable(pts[i]))))handFrames++;
+}
+function trackingFailure(message){
+  inferenceBusy=false;resetTracking();const wasPlaying=playing||countdownUntil||shuffleSetup;
+  if(playing)finish(performance.now(),true);
+  countdownUntil=0;shuffleSetup=false;goUntil=0;
+  stopCamera(false);
+  overlay('Camera tracking interrupted','Try the main-thread engine or a different processor, then enable the camera again.');
+  status('Tracking stopped: '+message+(wasPlaying?' · Round cancelled.':''));
+}
+function submitFrame(now){
+  if(!modelReady||video.readyState<2||video.currentTime===lastVideoTime)return;
+  lastVideoTime=video.currentTime;cameraFrames++;
+  measureLight(now);
+  if(inferenceBusy){skippedFrames++;return}
+  const at=Math.max(now,lastSubmitted+.01);lastSubmitted=at;busySince=performance.now();inferenceBusy=true;
+  const gamma=gammaForFrame(),g=generation;
+  if(engine==='worker'){
+    createImageBitmap(video).then(bitmap=>{
+      if(g!==generation||!worker||!modelReady){bitmap.close();return}
+      try{worker.postMessage({type:'frame',bitmap,at,gamma},[bitmap])}catch(e){bitmap.close();trackingFailure(e.message)}
+    }).catch(e=>{if(g===generation)trackingFailure(e.message)});
+  }else{
+    try{
+      const prepStart=performance.now();let input=video;
+      if(gamma!==1){
+        if(enhancedCanvas.width!==video.videoWidth||enhancedCanvas.height!==video.videoHeight){enhancedCanvas.width=video.videoWidth;enhancedCanvas.height=video.videoHeight}
+        gammaCorrect(enhancedCtx,video,video.videoWidth,video.videoHeight,gamma);input=enhancedCanvas;
+      }
+      const t0=performance.now(),r=landmarker.detectForVideo(input,at);
+      acceptResult({landmarks:r.landmarks,at,inference:performance.now()-t0,prep:t0-prepStart});
+    }catch(e){trackingFailure(e.message)}
+  }
+}
+function scheduleCamera(){
+  if(!modelReady||!video.requestVideoFrameCallback)return;
+  cameraCallback=video.requestVideoFrameCallback(now=>{cameraCallback=null;submitFrame(now);scheduleCamera()});
+}
 function loop(now){
   freshPose=false;
-  if(lastInfer&&now-lastInfer>300){filteredPose=[];poseResults=null;prevHands={};collisionPrevious=null;collisionCurrent=null}
-  // MediaPipe detectForVideo is synchronous: don't let it monopolize the iPad main thread.
-  if(modelReady&&video.readyState>=2&&video.currentTime!==lastVideoTime&&now-lastInfer>=frameInterval){
-    try{
-      const t0=performance.now();const result=landmarker.detectForVideo(video,t0);
-      inferenceMs=performance.now()-t0;poseResults=result;smoothLandmarks(result);freshPose=true;
-      lastVideoTime=video.currentTime;lastInfer=performance.now();captureCollisionFrame(lastInfer);poseFrames++;
-      if(!fpsSince)fpsSince=lastInfer;
-      if(lastInfer-fpsSince>=1200){poseFPS=poseFrames*1000/(lastInfer-fpsSince);poseFrames=0;fpsSince=lastInfer}
-      if(lastInfer-trackingStatusAt>=650){const visible=handsFromPose();$('tracking').textContent=filteredPose.length?`${visible.length} hand(s) tracked · full-body pose active`:'Looking for body pose. Keep your body and hands in frame.';$('diagnostics').textContent=`Pose: ${poseFPS.toFixed(1)} FPS · inference ${Math.round(inferenceMs)} ms · ${$('trackingMode').value} mode · ${activeDelegate}`;trackingStatusAt=lastInfer}
-    }catch(e){collisionPrevious=null;collisionCurrent=null;poseResults=null;filteredPose=[];status('Pose inference error: '+e.message)}
+  if(modelReady){
+    renderFrames++;
+    if(!video.requestVideoFrameCallback)submitFrame(now);
+    if(inferenceBusy&&now-busySince>2500)trackingFailure('Inference timed out');
+    if(pendingPose){
+      const result=pendingPose;pendingPose=null;
+      if(now-result.at<=250){
+        const old=lastInfer;lastInfer=result.at;
+        if(old&&lastInfer>old)frameInterval=clamp(.7*frameInterval+.3*(lastInfer-old),16,100);
+        poseResults={landmarks:result.landmarks};smoothLandmarks(poseResults);
+        captureCollisionFrame(result.at);freshPose=true;
+      }
+    }
+    if(lastInfer&&now-lastInfer>300)resetTracking();
+    showPerf(now);
   }
-  const gameNow=performance.now();advanceCountdown(gameNow);gameStep(gameNow);draw(gameNow);requestAnimationFrame(loop)
+  const gameNow=performance.now();advanceCountdown(gameNow);gameStep(gameNow);draw(gameNow);requestAnimationFrame(loop);
 }
-$('cameraBtn').addEventListener('click',async()=>{const btn=$('cameraBtn');btn.disabled=true;status('Requesting camera access and loading pose model…');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Webcam access requires HTTPS or localhost.');const smooth=$('trackingMode').value==='smooth';frameInterval=smooth?55:25;
-  stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:smooth?640:960},height:{ideal:smooth?360:540},frameRate:{ideal:smooth?24:30},facingMode:'user'},audio:false});video.srcObject=stream;await video.play();
-  const vision=await FilesetResolver.forVisionTasks(WASM);activeDelegate=$('delegateMode').value;
-  try{landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL[$('trackingMode').value],delegate:activeDelegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5})}
-  catch(e){if(activeDelegate==='GPU'){status('GPU unavailable; falling back to CPU…');activeDelegate='CPU';landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL[$('trackingMode').value],delegate:'CPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5})}else throw e}modelReady=true;overlay('Camera ready',$('gameMode').value==='switch'?'Follow the changing rules.':$('gameMode').value==='memory'?'Watch the pattern and reproduce it with your hand.':requiresFullBody($('gameMode').value)?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':'Stand back, keep both hands in view, then select Start game.');status('Pose model loaded. Ready to play.');buttons()}catch(e){status('Setup failed: '+e.message);$('tracking').textContent='Check browser permissions and your network connection.';btn.disabled=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}});
+function stopCamera(report=true){
+  if(playing)finish(performance.now(),true);countdownUntil=0;shuffleSetup=false;goUntil=0;
+  generation++;modelReady=false;cameraStarting=false;inferenceBusy=false;
+  if(cameraCallback!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(cameraCallback);
+  cameraCallback=null;disposeWorker();if(landmarker){landmarker.close();landmarker=null}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;
+  resetTracking();lastVideoTime=-1;lastSubmitted=-1;frameInterval=40;
+  $('cameraBtn').disabled=false;buttons();
+  if(report===true){overlay('Ready to reach?','Enable your camera to play.');$('tracking').textContent='Camera is off.';status('Camera stopped. Performance diagnostics remain available for export.')}
+}
+$('cameraBtn').addEventListener('click',async()=>{
+  if(cameraStarting||modelReady)return;
+  cameraStarting=true;buttons();status('Requesting camera access and loading pose model…');
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error('Webcam access requires HTTPS or localhost.');
+    const smooth=$('trackingMode').value==='smooth',res=$('cameraResolution').value;
+    const height=res==='auto'?(smooth?360:540):Number(res),width=Math.round(height*16/9);
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:width},height:{ideal:height},frameRate:{ideal:30},facingMode:'user'},audio:false});
+    video.srcObject=stream;await video.play();
+    const delegate=$('delegateMode').value;
+    if($('engineMode').value==='auto'&&typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'&&typeof createImageBitmap==='function'){
+      try{await buildWorker(delegate)}catch(e){status('Worker unavailable; starting main-thread fallback…');await buildMain(delegate)}
+    }else await buildMain(delegate);
+    resetPerf();cameraReadyAt=performance.now();modelReady=true;cameraStarting=false;lastVideoTime=-1;lastSubmitted=-1;
+    overlay('Camera ready',requiresFullBody($('gameMode').value)?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':'Keep both hands in view. Select Start game when ready.');
+    status('Pose model loaded on '+(engine==='worker'?'a dedicated worker':'the main thread')+' ('+activeDelegate+').');buttons();scheduleCamera();
+  }catch(e){stopCamera(false);status('Setup failed: '+e.message);$('tracking').textContent='Check camera permissions and network connection.'}
+});
+$('cameraStop').addEventListener('click',()=>stopCamera());
+$('perfExport').addEventListener('click',()=>{
+  if(!perfSamples.length)return;
+  const headers=Object.keys(perfSamples[0]),csv=[headers.join(','),...perfSamples.map(r=>headers.map(k=>r[k]??'').join(','))].join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='reach-performance-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+
 function advanceCountdown(now){
   if(shuffleSetup){shuffleWait(now);return}
   if(countdownUntil){
@@ -614,7 +806,9 @@ $('importRecords').addEventListener('click',()=>$('recordsFile').click());
 $('recordsFile').addEventListener('change',async()=>{const file=$('recordsFile').files[0];if(!file)return;try{if(file.size>1000000)throw Error('File too large');const data=JSON.parse(await file.text());if(data.version!==1)throw Error('Unsupported record version');const imported=cleanRecords(data.records);for(const [k,v] of Object.entries(imported))records[k]=mergeRecord(records[k],v);persistRecords();renderRecords();$('recordStatus').textContent=storageOK?'Records merged successfully.':'Records merged in memory only. Export JSON to save.';}catch(e){$('recordStatus').textContent='Import failed: '+e.message}finally{$('recordsFile').value=''}});
 $('visualAlpha').addEventListener('input',()=>{visualAlpha=Number($('visualAlpha').value);$('alphaValue').textContent=visualAlpha.toFixed(2)});
 $('gameMode').addEventListener('change',updateSetup);$('difficulty').addEventListener('change',updateSetup);$('duration').addEventListener('change',()=>{renderRecords();if(!playing&&!countdownUntil){const display=Number($('duration').value).toFixed(1);$('time').textContent=display;$('fsTime').textContent=display;}});updateSetup();if(!storageOK)$('recordStatus').textContent='Browser storage unavailable or unreadable. Export JSON to save records.';
-window.addEventListener('pagehide',()=>stream?.getTracks().forEach(t=>t.stop()));
+window.addEventListener('pagehide',stopCamera);
+window.addEventListener('pageshow',e=>{if(e.persisted)buttons()});
 $('trackingMode').value=/iPad|iPhone|iPod|Macintosh.*Mobile/i.test(navigator.userAgent)?'smooth':'standard';buttons();requestAnimationFrame(loop);
 </script>
 </body></html>
+
