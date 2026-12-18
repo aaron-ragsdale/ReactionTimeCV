@@ -6,7 +6,9 @@ REACH! is a browser-based webcam reaction game. Players reach toward targets on 
 
 Open the [game](https://aaron-ragsdale.github.io/ReactionTimeCV/), enable the camera, keep your hands visible, and select Start game. Full Classic and Lateral Shuffle require full-body visibility. Choose among Classic, Full Classic, Green only, Single target, Lateral Shuffle, Memory Sequence, and Switch; select a difficulty and 30, 60, 90, or 120 seconds. Use Full Screen for a larger play area, Show pose for tracking feedback, and Download CSV for scored events.
 
-## Camera and performance (v12)
+## Camera and performance (v12.1)
+
+Camera settings and diagnostics are collapsed by default. Expand the section in the Tracking panel to change the model, processor, resolution, or enhancement. On camera startup, the game waits at least 800 ms and checks for four consistent pose samples before showing landmarks or enabling Start. Keep shoulders and at least one hand visible briefly. This is an initial stability gate, not a change to the underlying model or active-game scoring.
 
 - **Tracking model:** Lite (fast) or Full (detail).
 - **Inference engine:** Worker preferred attempts a separate inference worker, with automatic main-thread fallback if worker initialization fails. Main thread provides a frame-driven comparison option.
