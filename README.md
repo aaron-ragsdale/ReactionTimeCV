@@ -1,33 +1,27 @@
 # REACH! Reaction Game
 
-REACH! is a 30-second webcam reaction game played by reaching toward targets on the screen. It uses browser-based hand tracking to detect your knuckles, including when you make a fist. No controller, account, or paid inference service is required.
+REACH! is a browser-based webcam reaction game. Players reach toward targets on screen, using local MediaPipe Pose Landmarker tracking. No controller, account, or paid inference service is required.
 
-## How to play
+## Play
 
-1. Open the game and select **Enable camera**. Allow camera access when prompted.
-2. Keep both hands visible in good lighting. Choose **Standard (Mac)** or **Smooth (iPad)** before starting the camera.
-3. Select **Start game**. Reach into green circles with either hand's knuckles or a closed fist.
-4. Avoid touching red circles. Use **Full Screen** for a larger play area and **Show hands** to display hand landmarks.
-5. Review the score and optionally download the session's event data as a CSV.
+Open the [game](https://aaron-ragsdale.github.io/ReactionTimeCV/), enable the camera, keep your hands visible, and select Start game. Full Classic and Lateral Shuffle require full-body visibility. Choose among Classic, Full Classic, Green only, Single target, Lateral Shuffle, Memory Sequence, and Switch; select a difficulty and 30, 60, 90, or 120 seconds. Use Full Screen for a larger play area, Show pose for tracking feedback, and Download CSV for scored events.
 
-## Game mechanics
+## Camera and performance (v12)
 
-- **Green dots:** Earn 100–1,000 points based on how quickly you reach each dot. They last about 1.4–1.95 seconds.
-- **Red dots:** Cost 300 points when touched. They last about 0.8–1.2 seconds.
-- **Timing:** Targets appear unpredictably, with occasional bursts and pauses.
-- **Crowding:** At most two green dots and one red dot appear at once.
-- **Hit detection:** The four MCP knuckles (hand landmarks 5, 9, 13, 17) and their estimated center can trigger hits. Green targets have more forgiving hit tolerance than red targets.
-- **Misses:** Expired green targets count as misses, without a score deduction.
-- **Duration:** Each round lasts 30 seconds.
+- **Tracking model:** Lite (fast) or Full (detail).
+- **Inference engine:** Worker preferred attempts a separate inference worker, with automatic main-thread fallback if worker initialization fails. Main thread provides a frame-driven comparison option.
+- **Processor:** GPU or CPU. Main-thread GPU initialization falls back to CPU if necessary.
+- **Camera resolution:** Auto, 480p, 720p, or 1080p (requested; actual resolution depends on hardware).
+- **Low-light enhancement:** Off is the baseline. Adaptive and On apply experimental gamma correction to the model input; the camera preview stays unchanged. Adaptive mode uses estimated image brightness, not a physical light sensor.
+- **Diagnostics:** Actual camera resolution and delivered frame rate, render and tracking FPS, 95th-percentile inference time and browser-frame age, hand visibility, estimated brightness, and engine/delegate. Export diagnostics downloads one row per measurement interval; the data stays in the browser until exported.
+- Stop the camera between tests to change engine, model, processor, and resolution. Enhancement can be switched between rounds.
 
-## Troubleshooting
+The tracking loop processes new camera frames without an artificial delay after inference. Only one inference may be in flight; newer frames are skipped while busy rather than queued. Collision estimates use frame-delivery timestamps, not inference-completion times. These timestamps are not hardware capture or display-onset measurements.
 
-- **Camera doesn't start:** Check browser camera permissions and use the HTTPS GitHub Pages site.
-- **Hands are missing or jittery:** Improve lighting, move far enough back to keep both hands visible, and avoid moving them out of frame.
-- **iPad performance is slow:** Try **Smooth (iPad)** before enabling the camera. If GPU tracking is unreliable, refresh and test **CPU**.
-- **Hits are not registering:** Keep your knuckles visible to the camera; very fast movement or occlusion can temporarily reduce accuracy.
-- **Game looks outdated:** Reload or refresh the page to get the latest version.
+## Suggested performance test
+
+Use the same game mode, camera placement, lighting, and duration for each trial. Start with Lite, GPU, Worker preferred, enhancement off. Compare 480p and 720p; repeat in low light with enhancement off and adaptive. Optionally compare the Main thread setting. Export diagnostics and game events after each trial. Compare tracking FPS, frame age, confidence/visibility, missed valid reaches, and false hits. Raw versus enhanced performance must be validated on real cameras; higher resolution or enhancement may increase processing time or reduce accuracy. If worker inference fails to initialize, the game uses the main thread. If it stops during a round, try the main-thread option or CPU before restarting.
 
 ## Privacy
 
-Camera frames are processed on your device using MediaPipe Hand Landmarker. The site downloads the model and runtime files when needed, but the game does not upload camera frames. Session data is downloaded locally only when you choose CSV export.
+Camera frames are processed on your device; the model and runtime are downloaded from public hosting. Camera frames are not uploaded by the game. Exports are local CSV files. Personal records remain in browser storage.
