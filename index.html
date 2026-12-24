@@ -130,14 +130,22 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div class="fullscreen-hud" aria-live="off"><div class="hud-stat"><span>Time</span><strong id="fsTime">30.0</strong></div><div class="hud-stat"><span>Score</span><strong id="fsScore">0</strong></div><div class="hud-stat"><span>Green</span><strong id="fsHits">0</strong></div><div class="hud-stat"><span>Red</span><strong id="fsRedHits">0</strong></div><div class="hud-stat"><span>Misses</span><strong id="fsMisses">0</strong></div></div>
 <div class="fullscreen-actions"><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
 <div class="controls"><button id="cameraBtn">Enable camera</button><button id="cameraStop" disabled>Stop camera</button><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
-<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use raw tracking.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive (experimental)</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred</option><option value="main">Main thread (baseline)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Rendering / tracking FPS</small><strong id="actualFPS">—</strong></div><div><small>Inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable camera to measure live performance. Lighting is estimated from the image, not a lux sensor.</p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button></div></div></details><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
+<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use raw tracking.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default; requested)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive (experimental)</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred (benchmark)</option><option value="main">Main thread (comparison)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Render callbacks / pose FPS</small><strong id="actualFPS">—</strong></div><div><small>p95 inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable the camera to measure live performance. Frame age is browser delivery to result, not physical motion-to-display latency. GPU is a requested delegate.</p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button></div></div></details><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
 <section class="panel records-panel"><div class="records-heading"><h3>Personal records</h3><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div><p id="recordSelection"></p><div class="record-grid"><div><small>Highest score</small><strong id="recordScore">—</strong></div><div><small>Most hits</small><strong id="recordHits">—</strong></div><div><small>Best avg. time</small><strong id="recordTime">—</strong></div><div><small id="recordExtraLabel">Sessions</small><strong id="recordExtra">—</strong></div></div><p id="recordStatus" role="status">Records stay in this browser. Export JSON to back them up.</p><details><summary>All personal records</summary><div id="recordTable"></div></details></section><p class="privacy">Privacy: pose inference runs locally in your browser. No camera frames are uploaded by this app. On first load, your browser downloads the MediaPipe JavaScript/WASM and model from public hosting; no account or paid API is needed.</p>
 </main>
 <script type="module">
-import {PoseLandmarker,FilesetResolver} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs';
+const MP_VERSION='0.10.36-rc.20260613',MP_CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VERSION;
+let poseConnections=[],visionPromise=null;
+function getVision(){
+ if(!visionPromise)visionPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src=MP_CDN+'/vision_bundle.js';
+  script.onload=()=>{const api=typeof Vision!=='undefined'?Vision:globalThis.Vision;if(api)resolve(api);else{script.remove();reject(Error('MediaPipe classic bundle did not expose Vision'));}};
+  script.onerror=()=>{script.remove();reject(Error('MediaPipe bundle failed to load'));};document.head.append(script);
+ }).catch(e=>{visionPromise=null;throw e;});
+ return visionPromise;
+}
 const MODEL={smooth:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',standard:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'};
-const WASM='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm';
-const VISION_URL='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs';
+const WASM=MP_CDN+'/wasm';
 let sessionDuration=30000;
 const W=960,H=540,RADIUS=35,MIN_SPAWN_GRACE=160,RED_PENALTY=300;
 // Keep target density manageable while retaining simultaneous distractors.
@@ -557,7 +565,7 @@ function draw(now){ctx.clearRect(0,0,W,H);ctx.fillStyle='#101b2d';ctx.fillRect(0
   if(filteredPose.length&&$('poseCheck').checked){
     ctx.strokeStyle='rgba(106,255,188,.78)';ctx.lineWidth=2.5;
     for(const pts of filteredPose){
-      for(const c of PoseLandmarker.POSE_CONNECTIONS){
+      for(const c of poseConnections){
         const a=pts[c.start],b=pts[c.end];if(!usable(a)||!usable(b))continue;
         if([17,18,19,20,21,22].includes(c.start)||[17,18,19,20,21,22].includes(c.end))continue;
         ctx.beginPath();ctx.moveTo((1-a.x)*W,a.y*H);ctx.lineTo((1-b.x)*W,b.y*H);ctx.stroke();
@@ -609,13 +617,13 @@ function stabilizeStartup(result){
   if(result.at-cameraReadyAt<STARTUP_SETTLE_MS||startupCount<STARTUP_STABLE_FRAMES)return false;
   trackingReady=true;filteredPose=[];collisionPrevious=null;collisionCurrent=null;
   overlay('Camera ready',requiresFullBody($('gameMode').value)?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':'Keep both hands in view. Select Start game when ready.');
-  status('Tracking stable. Ready to play · '+(engine==='worker'?'Worker':'Main thread')+' / '+activeDelegate+'.');
+  status('Tracking stable. Ready to play · '+(engine==='worker'?'Worker':'Main thread')+' / '+activeDelegate+(fallbackNote?' (fallback)':'')+'.');
   buttons();return true;
 }
-let cameraStarting=false,worker=null,workerURL=null,engine='main',generation=0,cameraCallback=null;
+let cameraStarting=false,worker=null,engine='main',generation=0,cameraCallback=null,requestedDelegate='GPU',requestedEngine='auto',fallbackNote='',initMs=null;
 let inferenceBusy=false,busySince=0,pendingPose=null,lastSubmitted=-1;
 let rawLight=null,lightAt=0,enhancing=false,perfSamples=[],perfSince=0;
-let cameraFrames=0,renderFrames=0,skippedFrames=0,handFrames=0,poseCount=0,latencies=[],ages=[],preprocessTimes=[];
+let cameraFrames=0,renderFrames=0,skippedFrames=0,handFrames=0,poseCount=0,submittedFrames=0,staleResults=0,overwrittenResults=0,unobservedFrames=0,lastPresented=null,lastRenderTick=null,latencies=[],ages=[],preprocessTimes=[],bitmapTimes=[],roundTripTimes=[],renderGaps=[];
 const sampleCanvas=document.createElement('canvas');sampleCanvas.width=64;sampleCanvas.height=36;
 const sampleCtx=sampleCanvas.getContext('2d',{willReadFrequently:true});
 const enhancedCanvas=document.createElement('canvas'),enhancedCtx=enhancedCanvas.getContext('2d',{willReadFrequently:true});
@@ -643,15 +651,16 @@ function resetTracking(){
 }
 function resetPerf(){
   rawLight=null;lightAt=0;enhancing=false;perfSamples=[];perfSince=performance.now();
-  cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=0;latencies=[];ages=[];preprocessTimes=[];
+  cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=submittedFrames=staleResults=overwrittenResults=unobservedFrames=0;latencies=[];ages=[];preprocessTimes=[];bitmapTimes=[];roundTripTimes=[];renderGaps=[];lastPresented=null;lastRenderTick=null;
 }
 function p95(xs){if(!xs.length)return null;const sorted=[...xs].sort((a,b)=>a-b);return sorted[Math.ceil(sorted.length*.95)-1]}
+function median(xs){if(!xs.length)return null;const a=[...xs].sort((a,b)=>a-b),i=Math.floor(a.length/2);return a.length%2?a[i]:(a[i-1]+a[i])/2;}
 function showPerf(now){
   if(!modelReady||now-perfSince<1000)return;
   const sec=(now-perfSince)/1000;
-  const sample={elapsed_ms:Math.round(now-cameraReadyAt),engine,delegate:activeDelegate,model:$('trackingMode').value,
+  const sample={elapsed_ms:Math.round(now-cameraReadyAt),sdk_version:MP_VERSION,engine,delegate:activeDelegate,requested_engine:requestedEngine,requested_delegate:requestedDelegate,fallback:fallbackNote,init_ms:initMs,model:$('trackingMode').value,
     camera_width:video.videoWidth,camera_height:video.videoHeight,camera_fps:+(cameraFrames/sec).toFixed(1),render_fps:+(renderFrames/sec).toFixed(1),pose_fps:+(poseCount/sec).toFixed(1),
-    inference_p95_ms:p95(latencies),frame_age_p95_ms:p95(ages),preprocess_p95_ms:p95(preprocessTimes),skipped_frames:skippedFrames,
+    inference_median_ms:median(latencies),inference_p95_ms:p95(latencies),frame_age_p95_ms:p95(ages),preprocess_p95_ms:p95(preprocessTimes),bitmap_p95_ms:p95(bitmapTimes),round_trip_p95_ms:p95(roundTripTimes),render_gap_p95_ms:p95(renderGaps),render_gaps_over_50ms:renderGaps.filter(g=>g>50).length,observed_frames:cameraFrames,submitted_frames:submittedFrames,accepted_frames:poseCount,skipped_frames:skippedFrames,unobserved_presented_frames:video.requestVideoFrameCallback?unobservedFrames:null,stale_results:staleResults,overwritten_results:overwrittenResults,
     both_hands_fraction:poseCount?handFrames/poseCount:null,luma:rawLight===null?null:Math.round(rawLight),enhancement:enhancing,light_mode:$('lightMode').value,tracking_ready:trackingReady,playing,game_mode:activeMode};
   perfSamples.push(sample);if(perfSamples.length>7200)perfSamples.shift();
   const fmt=n=>n===null?'—':Math.round(n)+' ms';
@@ -660,71 +669,50 @@ function showPerf(now){
   $('actualLatency').textContent=fmt(sample.inference_p95_ms)+' / '+fmt(sample.frame_age_p95_ms);
   $('actualLight').textContent=sample.luma===null?'—':sample.luma+' / 255 · '+(sample.luma<75?'Low':sample.luma<100?'Dim':'OK');
   $('actualHands').textContent=sample.both_hands_fraction===null?'—':Math.round(sample.both_hands_fraction*100)+'%';
-  $('actualEngine').textContent=(engine==='worker'?'Worker':'Main')+' / '+activeDelegate;
+  $('actualEngine').textContent=(engine==='worker'?'Worker':'Main')+' / '+activeDelegate+(fallbackNote?' (fallback)':'');
   $('tracking').textContent=!trackingReady?'Stabilizing initial pose · '+Math.min(startupCount,STARTUP_STABLE_FRAMES)+'/'+STARTUP_STABLE_FRAMES+' steady frames.':filteredPose.length?handsFromPose().length+' hand(s) tracked · full-body pose active':'Looking for body pose. Keep your body and hands in frame.';
-  $('diagnostics').textContent=(enhancing?'Gamma enhancement active. ':'Raw frames. ')+sample.skipped_frames+' camera frames skipped · latency shown as 95th percentile; frame age starts at browser frame delivery.'+(sample.luma!==null&&sample.luma<75?' Add front lighting; avoid backlighting.':'');
+  $('diagnostics').textContent=(enhancing?'Gamma enhancement active. ':'Raw frames. ')+sample.skipped_frames+' observed frames skipped while busy · '+sample.render_gaps_over_50ms+' render gaps >50 ms · latency shown as 95th percentile; frame age starts at browser frame delivery.'+(fallbackNote?' Fallback: '+fallbackNote+'.':'')+(sample.luma!==null&&sample.luma<75?' Add front lighting; avoid backlighting.':'');
   $('perfExport').disabled=false;
-  cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=0;latencies=[];ages=[];preprocessTimes=[];perfSince=now;
+  cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=submittedFrames=staleResults=overwrittenResults=unobservedFrames=0;latencies=[];ages=[];preprocessTimes=[];bitmapTimes=[];roundTripTimes=[];renderGaps=[];perfSince=now;
 }
 let cameraReadyAt=0;
-function disposeWorker(){
-  if(worker)worker.terminate();worker=null;
-  if(workerURL)URL.revokeObjectURL(workerURL);workerURL=null;
+function disposeWorker(){if(worker)worker.terminate();worker=null;}
+async function buildMain(delegate,g){
+ const api=await getVision(),vision=await api.FilesetResolver.forVisionTasks(WASM);
+ const options={baseOptions:{modelAssetPath:MODEL[$('trackingMode').value],delegate},canvas:document.createElement('canvas'),runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5};
+ const d=await api.PoseLandmarker.createFromOptions(vision,options);
+ if(g!==generation){d.close();throw Error('Camera setup cancelled');}
+ landmarker=d;poseConnections=api.PoseLandmarker.POSE_CONNECTIONS;activeDelegate=delegate;engine='main';
 }
-async function buildMain(delegate){
-  const vision=await FilesetResolver.forVisionTasks(WASM);
-  const options={baseOptions:{modelAssetPath:MODEL[$('trackingMode').value],delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5};
-  try{landmarker=await PoseLandmarker.createFromOptions(vision,options);activeDelegate=delegate}
-  catch(e){if(delegate!=='GPU')throw e;options.baseOptions.delegate='CPU';landmarker=await PoseLandmarker.createFromOptions(vision,options);activeDelegate='CPU'}
-  engine='main';
-}
-function buildWorker(delegate){
-  const source=`
-import {PoseLandmarker,FilesetResolver} from "${VISION_URL}";
-${gammaCorrect.toString()}
-let model=null,canvas=null,ctx=null;
-self.onmessage=async({data:m})=>{
-  if(m.type==='init'){try{
-    const vision=await FilesetResolver.forVisionTasks(m.wasm);
-    model=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:m.model,delegate:m.delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
-    self.postMessage({type:'ready'});
-  }catch(e){self.postMessage({type:'init-error',message:String(e)})}return}
-  if(m.type!=='frame')return;
-  const bitmap=m.bitmap;
-  try{
-    let input=bitmap;const prepStart=performance.now();
-    if(m.gamma!==1){if(!canvas||canvas.width!==bitmap.width||canvas.height!==bitmap.height){canvas=new OffscreenCanvas(bitmap.width,bitmap.height);ctx=canvas.getContext('2d',{willReadFrequently:true})}
-      gammaCorrect(ctx,bitmap,bitmap.width,bitmap.height,m.gamma);input=canvas}
-    const t0=performance.now(),result=model.detectForVideo(input,m.at),elapsed=performance.now()-t0;
-    self.postMessage({type:'result',at:m.at,landmarks:result.landmarks,inference:elapsed,prep:t0-prepStart});
-  }catch(e){self.postMessage({type:'frame-error',message:String(e)})}finally{bitmap.close()}
-};
-`;
-  return new Promise((resolve,reject)=>{
-    try{workerURL=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));worker=new Worker(workerURL,{type:'module'})}
-    catch(e){disposeWorker();reject(e);return}
-    const timer=setTimeout(()=>fail(Error('Worker initialization timed out')),15000);
-    function fail(e){clearTimeout(timer);disposeWorker();reject(e)}
-    worker.onerror=e=>fail(Error(e.message||'Worker unavailable'));
-    worker.onmessage=({data:m})=>{
-      if(m.type==='init-error'){fail(Error(m.message));return}
-      if(m.type!=='ready')return;
-      clearTimeout(timer);engine='worker';activeDelegate=delegate;
-      worker.onerror=e=>trackingFailure(e.message||'Worker failed');
-      worker.onmessage=({data:r})=>{if(r.type==='result')acceptResult(r);else if(r.type==='frame-error')trackingFailure(r.message)};
-      resolve();
-    };
-    worker.postMessage({type:'init',wasm:WASM,model:MODEL[$('trackingMode').value],delegate});
-  });
+function buildWorker(delegate,g){
+ return new Promise((resolve,reject)=>{
+  let w;
+  try{w=new Worker(new URL('./pose-worker.js?v=1',import.meta.url));worker=w;}catch(e){reject(e);return;}
+  const timer=setTimeout(()=>fail(Error('Worker initialization timed out')),120000);
+  function fail(e){clearTimeout(timer);w.terminate();if(worker===w)worker=null;reject(e);}
+  w.onerror=e=>fail(Error(e.message||'Worker unavailable'));
+  w.onmessageerror=()=>fail(Error('Worker reply could not be decoded'));
+  w.onmessage=({data:m})=>{
+   if(g!==generation){fail(Error('Camera setup cancelled'));return;}
+   if(m.type==='init-error'){fail(Error(m.message));return;}
+   if(m.type!=='ready')return;
+   clearTimeout(timer);engine='worker';activeDelegate=delegate;poseConnections=m.connections;
+   w.onerror=e=>{if(g===generation)trackingFailure(e.message||'Worker failed');};
+   w.onmessageerror=()=>{if(g===generation)trackingFailure('Worker reply could not be decoded');};
+   w.onmessage=({data:r})=>{if(g!==generation)return;if(r.type==='result')acceptResult(r);else if(r.type==='frame-error')trackingFailure(r.message);};
+   resolve();
+  };
+  try{w.postMessage({type:'init',model:MODEL[$('trackingMode').value],delegate});}catch(e){fail(e);}
+ });
 }
 function acceptResult(result){
   inferenceBusy=false;
   if(!modelReady)return;
   const now=performance.now();
-  latencies.push(result.inference);ages.push(now-result.at);preprocessTimes.push(result.prep);
+  latencies.push(result.inference);ages.push(now-result.at);preprocessTimes.push(result.prep);if(Number.isFinite(result.sentAt))roundTripTimes.push(now-result.sentAt);
   // Discard very old frames instead of scoring a stale pose.
-  if(now-result.at>250){resetTracking();if(!trackingReady){startupCount=0;startupPrevious=null}return}
-  if(pendingPose)skippedFrames++;
+  if(now-result.at>250){staleResults++;resetTracking();if(!trackingReady){startupCount=0;startupPrevious=null}return}
+  if(pendingPose)overwrittenResults++;
   pendingPose=result;poseCount++;
   const pts=result.landmarks?.[0];if(pts&&Object.values(HAND_IDS).every(ids=>ids.some(i=>usable(pts[i]))))handFrames++;
 }
@@ -736,38 +724,40 @@ function trackingFailure(message){
   overlay('Camera tracking interrupted','Try the main-thread engine or a different processor, then enable the camera again.');
   status('Tracking stopped: '+message+(wasPlaying?' · Round cancelled.':''));
 }
-function submitFrame(now){
-  if(!modelReady||video.readyState<2||video.currentTime===lastVideoTime)return;
-  lastVideoTime=video.currentTime;cameraFrames++;
-  measureLight(now);
-  if(inferenceBusy){skippedFrames++;return}
-  const at=Math.max(now,lastSubmitted+.01);lastSubmitted=at;busySince=performance.now();inferenceBusy=true;
-  const gamma=gammaForFrame(),g=generation;
+function submitFrame(now,meta){
+ if(!modelReady||video.readyState<2)return;
+ const media=meta?.mediaTime??video.currentTime;
+ if(media===lastVideoTime)return;
+ lastVideoTime=media;cameraFrames++;
+ if(Number.isFinite(meta?.presentedFrames)){
+  if(lastPresented!==null)unobservedFrames+=Math.max(0,meta.presentedFrames-lastPresented-1);
+  lastPresented=meta.presentedFrames;
+ }
+ measureLight(now);
+ if(inferenceBusy){skippedFrames++;return;}
+ const at=Math.max(now,lastSubmitted+.01);lastSubmitted=at;busySince=performance.now();inferenceBusy=true;submittedFrames++;
+ const gamma=gammaForFrame(),g=generation,prepStarted=performance.now();
+ function inferMain(input,sentAt){
+  if(gamma!==1){const w=input.width||input.videoWidth,h=input.height||input.videoHeight;if(enhancedCanvas.width!==w||enhancedCanvas.height!==h){enhancedCanvas.width=w;enhancedCanvas.height=h;}gammaCorrect(enhancedCtx,input,w,h,gamma);input=enhancedCanvas;}
+  const t0=performance.now(),r=landmarker.detectForVideo(input,at);acceptResult({landmarks:r.landmarks,at,sentAt,inference:performance.now()-t0,prep:t0-sentAt});
+ }
+ if(typeof createImageBitmap!=='function'){try{inferMain(video,performance.now());}catch(e){trackingFailure(e.message);}return;}
+ createImageBitmap(video).then(bitmap=>{
+  if(g!==generation||!modelReady){bitmap.close();return;}
+  bitmapTimes.push(performance.now()-prepStarted);const sentAt=performance.now();
   if(engine==='worker'){
-    createImageBitmap(video).then(bitmap=>{
-      if(g!==generation||!worker||!modelReady){bitmap.close();return}
-      try{worker.postMessage({type:'frame',bitmap,at,gamma},[bitmap])}catch(e){bitmap.close();trackingFailure(e.message)}
-    }).catch(e=>{if(g===generation)trackingFailure(e.message)});
-  }else{
-    try{
-      const prepStart=performance.now();let input=video;
-      if(gamma!==1){
-        if(enhancedCanvas.width!==video.videoWidth||enhancedCanvas.height!==video.videoHeight){enhancedCanvas.width=video.videoWidth;enhancedCanvas.height=video.videoHeight}
-        gammaCorrect(enhancedCtx,video,video.videoWidth,video.videoHeight,gamma);input=enhancedCanvas;
-      }
-      const t0=performance.now(),r=landmarker.detectForVideo(input,at);
-      acceptResult({landmarks:r.landmarks,at,inference:performance.now()-t0,prep:t0-prepStart});
-    }catch(e){trackingFailure(e.message)}
-  }
+   try{worker.postMessage({type:'frame',bitmap,at,gamma,sentAt},[bitmap]);}catch(e){bitmap.close();trackingFailure(e.message);}
+  }else{try{inferMain(bitmap,sentAt);}catch(e){trackingFailure(e.message);}finally{bitmap.close();}}
+ }).catch(e=>{if(g===generation)trackingFailure(e.message);});
 }
 function scheduleCamera(){
-  if(!modelReady||!video.requestVideoFrameCallback)return;
-  cameraCallback=video.requestVideoFrameCallback(now=>{cameraCallback=null;submitFrame(now);scheduleCamera()});
+ if(!modelReady||!video.requestVideoFrameCallback)return;
+ cameraCallback=video.requestVideoFrameCallback((now,meta)=>{cameraCallback=null;submitFrame(now,meta);scheduleCamera();});
 }
 function loop(now){
   freshPose=false;
   if(modelReady){
-    renderFrames++;
+    renderFrames++;if(lastRenderTick!==null)renderGaps.push(now-lastRenderTick);lastRenderTick=now;
     if(!video.requestVideoFrameCallback)submitFrame(now);
     if(inferenceBusy&&now-busySince>2500)trackingFailure('Inference timed out');
     if(pendingPose){
@@ -777,7 +767,7 @@ function loop(now){
         if(old&&lastInfer>old)frameInterval=clamp(.7*frameInterval+.3*(lastInfer-old),16,100);
         if(stabilizeStartup(result)){poseResults={landmarks:result.landmarks};smoothLandmarks(poseResults);
           captureCollisionFrame(result.at);freshPose=true;}
-      }
+      }else{staleResults++;resetTracking();}
     }
     if(lastInfer&&now-lastInfer>300){resetTracking();if(!trackingReady){startupCount=0;startupPrevious=null}}
     showPerf(now);
@@ -796,26 +786,35 @@ function stopCamera(report=true){
 }
 $('cameraBtn').addEventListener('click',async()=>{
   if(cameraStarting||modelReady)return;
-  cameraStarting=true;buttons();status('Requesting camera access and loading pose model…');
+  cameraStarting=true;const g=++generation;buttons();status('Requesting camera access and loading pose model…');
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw Error('Webcam access requires HTTPS or localhost.');
     const smooth=$('trackingMode').value==='smooth',res=$('cameraResolution').value;
     const height=res==='auto'?(smooth?360:540):Number(res),width=Math.round(height*16/9);
-    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:width},height:{ideal:height},frameRate:{ideal:30},facingMode:'user'},audio:false});
-    video.srcObject=stream;await video.play();
-    const delegate=$('delegateMode').value;
-    if($('engineMode').value==='auto'&&typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'&&typeof createImageBitmap==='function'){
-      try{await buildWorker(delegate)}catch(e){status('Worker unavailable; starting main-thread fallback…');await buildMain(delegate)}
-    }else await buildMain(delegate);
+    const camera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:width},height:{ideal:height},frameRate:{ideal:30},facingMode:'user'},audio:false});
+    if(g!==generation){camera.getTracks().forEach(t=>t.stop());return;}stream=camera;video.srcObject=stream;await video.play();if(g!==generation)return;
+    requestedDelegate=$('delegateMode').value;requestedEngine=$('engineMode').value;fallbackNote='';const boot=performance.now();
+    const canWorker=typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'&&typeof createImageBitmap==='function';
+    const attempts=requestedEngine==='main'?[['main',requestedDelegate]]:canWorker?[['worker',requestedDelegate],['main',requestedDelegate]]:[['main',requestedDelegate]];
+    if(requestedEngine==='auto'&&!canWorker)fallbackNote='Worker APIs unavailable';
+    if(requestedDelegate==='GPU')attempts.push(['main','CPU']);
+    let ready=false,lastError;
+    for(const [path,delegate] of attempts){
+     if(g!==generation)return;
+     try{status('Loading '+path+' / '+delegate+'…');await (path==='worker'?buildWorker(delegate,g):buildMain(delegate,g));ready=true;break;}
+     catch(e){if(g!==generation)return;lastError=e;fallbackNote+=(fallbackNote?' | ':'')+path+' '+delegate+': '+e.message;disposeWorker();}
+    }
+    if(!ready)throw lastError||Error('No inference configuration available');
+    if(g!==generation)return;initMs=performance.now()-boot;
     resetPerf();clearStartup();cameraReadyAt=performance.now();modelReady=true;cameraStarting=false;lastVideoTime=-1;lastSubmitted=-1;
     overlay('Stabilizing tracking','Face the camera and hold still briefly. Keep your shoulders and at least one hand visible.');
     status('Camera connected. Checking the initial pose…');buttons();scheduleCamera();
-  }catch(e){stopCamera(false);status('Setup failed: '+e.message);$('tracking').textContent='Check camera permissions and network connection.'}
+  }catch(e){if(g!==generation)return;stopCamera(false);status('Setup failed: '+e.message);$('tracking').textContent='Check camera permissions and network connection.'}
 });
 $('cameraStop').addEventListener('click',()=>stopCamera());
 $('perfExport').addEventListener('click',()=>{
   if(!perfSamples.length)return;
-  const headers=Object.keys(perfSamples[0]),csv=[headers.join(','),...perfSamples.map(r=>headers.map(k=>r[k]??'').join(','))].join('\r\n');
+  const headers=Object.keys(perfSamples[0]),q=v=>'"'+String(v??'').replaceAll('"','""')+'"',csv=[headers.join(','),...perfSamples.map(r=>headers.map(k=>q(r[k])).join(','))].join('\r\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='reach-performance-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
 
@@ -841,7 +840,7 @@ $('visualAlpha').addEventListener('input',()=>{visualAlpha=Number($('visualAlpha
 $('gameMode').addEventListener('change',updateSetup);$('difficulty').addEventListener('change',updateSetup);$('duration').addEventListener('change',()=>{renderRecords();if(!playing&&!countdownUntil){const display=Number($('duration').value).toFixed(1);$('time').textContent=display;$('fsTime').textContent=display;}});updateSetup();if(!storageOK)$('recordStatus').textContent='Browser storage unavailable or unreadable. Export JSON to save records.';
 window.addEventListener('pagehide',stopCamera);
 window.addEventListener('pageshow',e=>{if(e.persisted)buttons()});
-$('trackingMode').value=/iPad|iPhone|iPod|Macintosh.*Mobile/i.test(navigator.userAgent)?'smooth':'standard';buttons();requestAnimationFrame(loop);
+$('trackingMode').value='smooth';buttons();requestAnimationFrame(loop);
 </script>
 </body></html>
 

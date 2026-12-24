@@ -27,3 +27,9 @@ Use the same game mode, camera placement, lighting, and duration for each trial.
 ## Privacy
 
 Camera frames are processed on your device; the model and runtime are downloaded from public hosting. Camera frames are not uploaded by the game. Exports are local CSV files. Personal records remain in browser storage.
+
+
+## Live execution experiment
+The default is Lite + GPU + worker preferred, using the same pinned MediaPipe classic bundle (0.10.36-rc.20260613) as CVModelLab's execution benchmark. Main-thread mode uses the same version and model; worker uses a separate OffscreenCanvas for the model. One bitmap in flight, no queue. Fallback path is displayed and included in diagnostics; a requested GPU delegate does not prove every operation ran on GPU. Raw landmark scoring, collision rules, initial stabilization, visual smoothing and game modes are unchanged. No model prediction or adaptive inference added in this comparison.
+
+To test: enable camera with Lite/GPU/Worker preferred, leave low-light enhancement off, keep both hands visible, and play a 60-second round. Expand Camera settings & diagnostics and export diagnostics CSV before restarting camera. Stop camera and repeat with Main thread/GPU, Worker/CPU, Main/CPU. Record model, resolution, browser and device profile from CVModelLab. Compare median/p95 model-call time, accepted pose updates/s, observed busy skips, p95 render callback gaps and frame age (browser frame observation to result, not physical latency). Results are per ~1-second window; visibility and hardware acceleration are not accuracy proof. Keep the tab visible. No automatic SDK changes.
