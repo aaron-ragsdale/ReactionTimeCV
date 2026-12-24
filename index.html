@@ -130,12 +130,13 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div class="fullscreen-hud" aria-live="off"><div class="hud-stat"><span>Time</span><strong id="fsTime">30.0</strong></div><div class="hud-stat"><span>Score</span><strong id="fsScore">0</strong></div><div class="hud-stat"><span>Green</span><strong id="fsHits">0</strong></div><div class="hud-stat"><span>Red</span><strong id="fsRedHits">0</strong></div><div class="hud-stat"><span>Misses</span><strong id="fsMisses">0</strong></div></div>
 <div class="fullscreen-actions"><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
 <div class="controls"><button id="cameraBtn">Enable camera</button><button id="cameraStop" disabled>Stop camera</button><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
-<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use the selected hand anchor below.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Hand anchor<select id="handAnchor"><option value="fingers">Fingertip average (original)</option><option value="wrist">Wrist only (control)</option><option value="wristEuro">Wrist + One Euro</option><option value="wristKalman">Wrist + Kalman</option><option value="wristHybrid">Wrist + hybrid (prediction display only)</option><option value="projected">Simulated hand · raw</option><option value="projectedGuarded">Simulated hand · anatomy guard</option><option value="projectedEuro">Simulated hand · guarded + One Euro</option></select></label><label>Simulated hand extension<input type="number" id="projectionExtension" min="0" max="1" step=".05" value=".35"></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default; requested)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive (experimental)</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred (benchmark)</option><option value="main">Main thread (comparison)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Render callbacks / pose FPS</small><strong id="actualFPS">—</strong></div><div><small>p95 inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable the camera to measure live performance. Frame age is browser delivery to result, not physical motion-to-display latency. GPU is a requested delegate.</p><p><label><input type="checkbox" id="anchorOverlay"> Compare anchors (orange wrist, pink original, green simulated hand)</label> Experimental rounds do not update personal records. Hollow cursors are predicted only and cannot score. <a href="https://aaron-ragsdale.github.io/CVModelLab/projection.html" target="_blank" rel="noopener">Hand anchor benchmark ↗</a></p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button><button id="anchorExport" disabled>Export anchor trace</button></div><p>Anchor trace contains local landmark coordinates, visibility masks and timestamps, not images. Export before restarting camera.</p></div></details><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
+<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use the selected hand anchor below.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Hand anchor<select id="handAnchor"><option value="fingers">Fingertip average (original)</option><option value="wrist">Wrist only (control)</option><option value="wristEuro">Wrist + One Euro</option><option value="wristKalman">Wrist + Kalman</option><option value="wristHybrid">Wrist + hybrid (prediction display only)</option><option value="projected">Simulated hand · raw</option><option value="projectedGuarded">Simulated hand · anatomy guard</option><option value="projectedEuro">Simulated hand · guarded + One Euro</option></select></label><label>Simulated hand extension<input type="number" id="projectionExtension" min="0" max="1" step=".05" value=".35"></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default; requested)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive · light + tracking trial</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred (benchmark)</option><option value="main">Main thread (comparison)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Render callbacks / pose FPS</small><strong id="actualFPS">—</strong></div><div><small>p95 inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable the camera to measure live performance. Frame age is browser delivery to result, not physical motion-to-display latency. GPU is a requested delegate.</p><p><label><input type="checkbox" id="anchorOverlay"> Compare anchors (orange wrist, pink original, green simulated hand)</label> Experimental rounds do not update personal records. Hollow cursors are predicted only and cannot score. <a href="https://aaron-ragsdale.github.io/CVModelLab/projection.html" target="_blank" rel="noopener">Hand anchor benchmark ↗</a></p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button><button id="anchorExport" disabled>Export anchor trace</button></div><p>Anchor trace contains local landmark coordinates, visibility masks and timestamps, not images. Export before restarting camera.</p></div></details><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
 <section class="panel records-panel"><div class="records-heading"><h3>Personal records</h3><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div><p id="recordSelection"></p><div class="record-grid"><div><small>Highest score</small><strong id="recordScore">—</strong></div><div><small>Most hits</small><strong id="recordHits">—</strong></div><div><small>Best avg. time</small><strong id="recordTime">—</strong></div><div><small id="recordExtraLabel">Sessions</small><strong id="recordExtra">—</strong></div></div><p id="recordStatus" role="status">Records stay in this browser. Export JSON to back them up.</p><details><summary>All personal records</summary><div id="recordTable"></div></details></section><p class="privacy">Privacy: pose inference runs locally in your browser. No camera frames are uploaded by this app. On first load, your browser downloads the MediaPipe JavaScript/WASM and model from public hosting; no account or paid API is needed.</p>
 </main>
 <script type="module">
 import {HAND_IDS,usable,candidates,selectHands,nearEdge} from './hand-anchor.mjs?v=1';
 import {createAnchorStream,mapAnchorHands,ANCHORS} from './hand-projection.mjs?v=1';
+import {createAdaptiveLightPolicy,probeLighting} from './adaptive-light.mjs?v=1';
 const MP_VERSION='0.10.36-rc.20260613',MP_CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VERSION;
 let poseConnections=[],visionPromise=null;
 function getVision(){
@@ -627,59 +628,59 @@ function stabilizeStartup(result){
 }
 let cameraStarting=false,worker=null,engine='main',generation=0,cameraCallback=null,requestedDelegate='GPU',requestedEngine='auto',fallbackNote='',initMs=null;
 let inferenceBusy=false,busySince=0,pendingPose=null,lastSubmitted=-1;
-let rawLight=null,lightAt=0,enhancing=false,perfSamples=[],perfSince=0;
+let rawLight=null,lightAt=-Infinity,enhancing=false,perfSamples=[],perfSince=0;
+const adaptiveLight=createAdaptiveLightPolicy();let lightProbe=null,lightProbeMs=[],gammaFrames={raw:0,mild:0,strong:0},gammaCurrent=1;
 let anchorTrace=[],anchorLast={};
 let cameraFrames=0,renderFrames=0,skippedFrames=0,handFrames=0,poseCount=0,submittedFrames=0,staleResults=0,overwrittenResults=0,unobservedFrames=0,lastPresented=null,lastRenderTick=null,latencies=[],ages=[],preprocessTimes=[],bitmapTimes=[],roundTripTimes=[],renderGaps=[];
 const sampleCanvas=document.createElement('canvas');sampleCanvas.width=64;sampleCanvas.height=36;
 const sampleCtx=sampleCanvas.getContext('2d',{willReadFrequently:true});
-const enhancedCanvas=document.createElement('canvas'),enhancedCtx=enhancedCanvas.getContext('2d',{willReadFrequently:true});
+const enhancedCanvas=document.createElement('canvas'),enhancedCtx=enhancedCanvas.getContext('2d',{willReadFrequently:true}),gammaLuts=new Map();
 function gammaCorrect(ctx,source,w,h,gamma){
   ctx.drawImage(source,0,0,w,h);
   const image=ctx.getImageData(0,0,w,h),d=image.data;
-  const lut=Uint8ClampedArray.from({length:256},(_,i)=>255*Math.pow(i/255,gamma));
+  let lut=gammaLuts.get(gamma);if(!lut){lut=Uint8ClampedArray.from({length:256},(_,i)=>255*Math.pow(i/255,gamma));gammaLuts.set(gamma,lut);}
   for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
   ctx.putImageData(image,0,0);
 }
 function measureLight(now){
-  if(now-lightAt<500&&rawLight!==null)return;
-  lightAt=now;try{sampleCtx.drawImage(video,0,0,64,36);const d=sampleCtx.getImageData(0,0,64,36).data;
-    let sum=0;for(let i=0;i<d.length;i+=4)sum+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
-    const luma=sum/(d.length/4);rawLight=rawLight===null?luma:.6*rawLight+.4*luma;
-  }catch(e){rawLight=null}
+  if(now-lightAt<500)return;
+  lightAt=now;const start=performance.now();
+  try{sampleCtx.drawImage(video,0,0,64,36);lightProbe=probeLighting(sampleCtx.getImageData(0,0,64,36).data,64,36);
+    rawLight=lightProbe?(rawLight===null?lightProbe.mean:.6*rawLight+.4*lightProbe.mean):null;
+  }catch(e){rawLight=null;lightProbe=null}
+  adaptiveLight.probe(lightProbe,now);lightProbeMs.push(performance.now()-start);
 }
-function gammaForFrame(){
-  const mode=$('lightMode').value;
-  enhancing=mode==='on'||(mode==='auto'&&rawLight!==null&&(enhancing?rawLight<100:rawLight<75));
-  return enhancing?.65:1;
+function gammaForFrame(now){
+  gammaCurrent=adaptiveLight.choose($('lightMode').value,now,playing);enhancing=gammaCurrent!==1;return gammaCurrent;
 }
 function resetTracking(){
   filteredPose=[];poseResults=null;prevHands={};collisionPrevious=null;collisionCurrent=null;pendingPose=null;lastInfer=0;anchorStream=null;anchorShape=null;
 }
 function resetPerf(){
-  rawLight=null;lightAt=0;enhancing=false;perfSamples=[];anchorTrace=[];anchorLast={};perfSince=performance.now();
+  rawLight=null;lightAt=-Infinity;lightProbe=null;lightProbeMs=[];gammaFrames={raw:0,mild:0,strong:0};gammaCurrent=1;adaptiveLight.reset(performance.now());enhancing=false;perfSamples=[];anchorTrace=[];anchorLast={};perfSince=performance.now();
   cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=submittedFrames=staleResults=overwrittenResults=unobservedFrames=0;latencies=[];ages=[];preprocessTimes=[];bitmapTimes=[];roundTripTimes=[];renderGaps=[];lastPresented=null;lastRenderTick=null;
 }
 function p95(xs){if(!xs.length)return null;const sorted=[...xs].sort((a,b)=>a-b);return sorted[Math.ceil(sorted.length*.95)-1]}
 function median(xs){if(!xs.length)return null;const a=[...xs].sort((a,b)=>a-b),i=Math.floor(a.length/2);return a.length%2?a[i]:(a[i-1]+a[i])/2;}
 function showPerf(now){
   if(!modelReady||now-perfSince<1000)return;
-  const sec=(now-perfSince)/1000;
+  const sec=(now-perfSince)/1000,lighting=adaptiveLight.snapshot(now);
   const sample={elapsed_ms:Math.round(now-cameraReadyAt),sdk_version:MP_VERSION,engine,delegate:activeDelegate,requested_engine:requestedEngine,requested_delegate:requestedDelegate,fallback:fallbackNote,init_ms:initMs,model:$('trackingMode').value,
     camera_width:video.videoWidth,camera_height:video.videoHeight,camera_fps:+(cameraFrames/sec).toFixed(1),render_fps:+(renderFrames/sec).toFixed(1),pose_fps:+(poseCount/sec).toFixed(1),
     inference_median_ms:median(latencies),inference_p95_ms:p95(latencies),frame_age_p95_ms:p95(ages),preprocess_p95_ms:p95(preprocessTimes),bitmap_p95_ms:p95(bitmapTimes),round_trip_p95_ms:p95(roundTripTimes),render_gap_p95_ms:p95(renderGaps),render_gaps_over_50ms:renderGaps.filter(g=>g>50).length,observed_frames:cameraFrames,submitted_frames:submittedFrames,accepted_frames:poseCount,skipped_frames:skippedFrames,unobserved_presented_frames:video.requestVideoFrameCallback?unobservedFrames:null,stale_results:staleResults,overwritten_results:overwrittenResults,
-    hand_anchor:handAnchor(),projection_extension:projectionExtension(),both_hands_fraction:poseCount?handFrames/poseCount:null,luma:rawLight===null?null:Math.round(rawLight),enhancement:enhancing,light_mode:$('lightMode').value,tracking_ready:trackingReady,playing,game_mode:activeMode};
+    hand_anchor:handAnchor(),projection_extension:projectionExtension(),both_hands_fraction:poseCount?handFrames/poseCount:null,luma:rawLight===null?null:Math.round(rawLight),enhancement:enhancing,light_mode:$('lightMode').value,adaptive_policy:'coverage-trial-v1',gamma_current:gammaCurrent,gamma_raw_frames:gammaFrames.raw,gamma_mild_frames:gammaFrames.mild,gamma_strong_frames:gammaFrames.strong,lighting_class:lighting.lighting,center_luma:lightProbe?.centerMean??null,dark_fraction:lightProbe?.dark??null,center_dark_fraction:lightProbe?.centerDark??null,bright_fraction:lightProbe?.bright??null,lighting_probe_p95_ms:p95(lightProbeMs),adaptive_state:lighting.state,adaptive_reason:lighting.reason,adaptive_baseline_coverage:lighting.baseline?.coverage??lighting.decision?.baseline?.coverage??null,adaptive_baseline_fps:lighting.baseline?.fps??lighting.decision?.baseline?.fps??null,adaptive_window_coverage:lighting.window?.coverage??null,adaptive_trial_coverage:lighting.decision?.candidate?.coverage??null,adaptive_trial_fps:lighting.decision?.candidate?.fps??null,adaptive_trial_accepted:lighting.decision?.accepted??null,tracking_ready:trackingReady,playing,game_mode:activeMode};
   perfSamples.push(sample);if(perfSamples.length>7200)perfSamples.shift();
   const fmt=n=>n===null?'—':Math.round(n)+' ms';
   $('actualCamera').textContent=sample.camera_width+'×'+sample.camera_height+' · '+sample.camera_fps+' fps';
   $('actualFPS').textContent=sample.render_fps+' / '+sample.pose_fps;
   $('actualLatency').textContent=fmt(sample.inference_p95_ms)+' / '+fmt(sample.frame_age_p95_ms);
-  $('actualLight').textContent=sample.luma===null?'—':sample.luma+' / 255 · '+(sample.luma<75?'Low':sample.luma<100?'Dim':'OK');
+  $('actualLight').textContent=sample.luma===null?'—':sample.luma+' / 255 · '+lighting.lighting+' · γ '+gammaCurrent;
   $('actualHands').textContent=sample.both_hands_fraction===null?'—':Math.round(sample.both_hands_fraction*100)+'%';
   $('actualEngine').textContent=(engine==='worker'?'Worker':'Main')+' / '+activeDelegate+(fallbackNote?' (fallback)':'');
   $('tracking').textContent=!trackingReady?'Stabilizing initial pose · '+Math.min(startupCount,STARTUP_STABLE_FRAMES)+'/'+STARTUP_STABLE_FRAMES+' steady frames.':filteredPose.length?handsFromPose().length+' hand(s) tracked · full-body pose active':'Looking for body pose. Keep your body and hands in frame.';
-  $('diagnostics').textContent=(enhancing?'Gamma enhancement active. ':'Raw frames. ')+sample.skipped_frames+' observed frames skipped while busy · '+sample.render_gaps_over_50ms+' render gaps >50 ms · latency shown as 95th percentile; frame age starts at browser frame delivery.'+(fallbackNote?' Fallback: '+fallbackNote+'.':'')+(sample.luma!==null&&sample.luma<75?' Add front lighting; avoid backlighting.':'');
+  $('diagnostics').textContent=(enhancing?'Gamma '+gammaCurrent+' active. ':'Raw frames. ')+($('lightMode').value==='auto'?lighting.reason+'. ':'')+sample.skipped_frames+' observed frames skipped while busy · '+sample.render_gaps_over_50ms+' render gaps >50 ms · latency shown as 95th percentile; frame age starts at browser frame delivery.'+(fallbackNote?' Fallback: '+fallbackNote+'.':'')+(sample.luma!==null&&sample.luma<75?' Add front lighting; avoid backlighting.':'');
   $('perfExport').disabled=false;
-  cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=submittedFrames=staleResults=overwrittenResults=unobservedFrames=0;latencies=[];ages=[];preprocessTimes=[];bitmapTimes=[];roundTripTimes=[];renderGaps=[];perfSince=now;
+  cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=submittedFrames=staleResults=overwrittenResults=unobservedFrames=0;latencies=[];ages=[];preprocessTimes=[];bitmapTimes=[];roundTripTimes=[];renderGaps=[];lightProbeMs=[];gammaFrames={raw:0,mild:0,strong:0};perfSince=now;
 }
 let cameraReadyAt=0;
 function disposeWorker(){if(worker)worker.terminate();worker=null;}
@@ -693,7 +694,7 @@ async function buildMain(delegate,g){
 function buildWorker(delegate,g){
  return new Promise((resolve,reject)=>{
   let w;
-  try{w=new Worker(new URL('./pose-worker.js?v=1',import.meta.url));worker=w;}catch(e){reject(e);return;}
+  try{w=new Worker(new URL('./pose-worker.js?v=2',import.meta.url));worker=w;}catch(e){reject(e);return;}
   const timer=setTimeout(()=>fail(Error('Worker initialization timed out')),120000);
   function fail(e){clearTimeout(timer);w.terminate();if(worker===w)worker=null;reject(e);}
   w.onerror=e=>fail(Error(e.message||'Worker unavailable'));
@@ -721,14 +722,14 @@ function acceptResult(result){
   if(pendingPose){overwrittenResults++;result.skipCollisionHistory=true;}
   result.anchorFrame=constructAnchors(result);
   pendingPose=result;poseCount++;
-  const pts=result.landmarks?.[0];if(frameHands(result.anchorFrame,pts,false).length===2)handFrames++;
+  const pts=result.landmarks?.[0],trackedHands=frameHands(result.anchorFrame,pts,false).length,appliedGamma=result.gamma??1;if(trackedHands===2)handFrames++;gammaFrames[appliedGamma===1?'raw':appliedGamma===.85?'mild':'strong']++;adaptiveLight.observe({t:now,gamma:appliedGamma,coverage:trackedHands/2,pose:!!pts?.length,age:now-result.at});
   for(const [hand,ids] of Object.entries(HAND_IDS)){
    const c=candidates(pts,ids,W,H),previous=anchorLast[hand],dt=previous?result.at-previous.at:null;
    const step=(key)=>dt>0&&dt<=100&&previous[key]&&c[key]?Math.hypot(c[key].x-previous[key].x,c[key].y-previous[key].y):null;
    const f=result.anchorFrame,g=f.geometry[hand],extra={image_w:f.w,image_h:f.h,projection_extension:f.config.extension,cutoff:f.config.cutoff,beta:f.config.beta,measurement_noise:f.config.measurementNoise,acceleration_noise:f.config.accelerationNoise,forearm_px:g.forearmPx,reference_forearm_px:g.referenceForearmPx,guard_reason:g.guardReason,anchor_work_ms:f.workMs};
    for(const mode of ANCHORS){const v=f.anchors[mode][hand];extra[mode+'_image_x']=v.point?.x??null;extra[mode+'_image_y']=v.point?.y??null;extra[mode+'_source']=v.source;extra[mode+'_reason']=v.reason??'';}
    const selected=f.anchors[handAnchor()][hand];
-   extra.selected_score_eligible=!!selected.point&&selected.source!=='predicted';
+   extra.selected_score_eligible=!!selected.point&&selected.source!=='predicted';extra.applied_gamma=appliedGamma;extra.adaptive_state=adaptiveLight.state;
    anchorTrace.push({...extra,elapsed_ms:Math.round(result.at-cameraReadyAt),hand,mode:handAnchor(),playing,tracking_ready:trackingReady,wrist_x:c.wrist?.x??null,wrist_y:c.wrist?.y??null,original_x:c.raw?.x??null,original_y:c.raw?.y??null,finger_mask:c.fingerMask,source:c.source,near_edge:nearEdge(c.wrist,W,H)||nearEdge(c.raw,W,H),dt_ms:dt,wrist_step_px:step('wrist'),original_step_px:step('raw'),mask_changed:previous?previous.fingerMask!==c.fingerMask:null});
    anchorLast[hand]={...c,at:result.at};
   }
@@ -754,10 +755,10 @@ function submitFrame(now,meta){
  measureLight(now);
  if(inferenceBusy){skippedFrames++;return;}
  const at=Math.max(now,lastSubmitted+.01);lastSubmitted=at;busySince=performance.now();inferenceBusy=true;submittedFrames++;
- const gamma=gammaForFrame(),g=generation,prepStarted=performance.now();
+ const gamma=gammaForFrame(now),g=generation,prepStarted=performance.now();
  function inferMain(input,sentAt){
   if(gamma!==1){const w=input.width||input.videoWidth,h=input.height||input.videoHeight;if(enhancedCanvas.width!==w||enhancedCanvas.height!==h){enhancedCanvas.width=w;enhancedCanvas.height=h;}gammaCorrect(enhancedCtx,input,w,h,gamma);input=enhancedCanvas;}
-  const t0=performance.now(),r=landmarker.detectForVideo(input,at);acceptResult({landmarks:r.landmarks,at,sentAt,inference:performance.now()-t0,prep:t0-sentAt});
+  const t0=performance.now(),r=landmarker.detectForVideo(input,at);acceptResult({landmarks:r.landmarks,at,sentAt,gamma,inference:performance.now()-t0,prep:t0-sentAt});
  }
  if(typeof createImageBitmap!=='function'){try{inferMain(video,performance.now());}catch(e){trackingFailure(e.message);}return;}
  createImageBitmap(video).then(bitmap=>{
@@ -864,5 +865,6 @@ window.addEventListener('pageshow',e=>{if(e.persisted)buttons()});
 $('trackingMode').value='smooth';buttons();requestAnimationFrame(loop);
 </script>
 </body></html>
+
 
 
