@@ -745,13 +745,20 @@ function trackingFailure(message){
 }
 function submitFrame(now,meta){
  if(!modelReady||video.readyState<2)return;
- const media=meta?.mediaTime??video.currentTime;
- if(media===lastVideoTime)return;
- lastVideoTime=media;cameraFrames++;
- if(Number.isFinite(meta?.presentedFrames)){
-  if(lastPresented!==null)unobservedFrames+=Math.max(0,meta.presentedFrames-lastPresented-1);
-  lastPresented=meta.presentedFrames;
+ // A video callback signals a new presentation even when mediaTime stays zero
+ // (observed on iPad). Only the animation-frame fallback polls playback time.
+ if(meta){
+  if(Number.isFinite(meta.presentedFrames)){
+   if(meta.presentedFrames===lastPresented)return;
+   if(lastPresented!==null)unobservedFrames+=Math.max(0,meta.presentedFrames-lastPresented-1);
+   lastPresented=meta.presentedFrames;
+  }
+ }else{
+  const media=video.currentTime;
+  if(media===lastVideoTime)return;
+  lastVideoTime=media;
  }
+ cameraFrames++;
  measureLight(now);
  if(inferenceBusy){skippedFrames++;return;}
  const at=Math.max(now,lastSubmitted+.01);lastSubmitted=at;busySince=performance.now();inferenceBusy=true;submittedFrames++;
