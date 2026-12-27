@@ -1,7 +1,8 @@
+import {fingertip} from './fingertip.mjs';
 // Causal virtual interaction anchors; not estimates of articulated hand anatomy.
 // All distances use unmirrored 640x360-compatible image pixels, not game pixels.
 import {createWristStream,createEuroPointStream,observation,DEFAULTS,SIDES} from './wrist-live.mjs';
-export const ANCHORS=['fingers','wrist','wristEuro','wristKalman','wristHybrid','projected','projectedGuarded','projectedEuro'];
+export const ANCHORS=['guardedTips','fingers','wrist','wristEuro','wristKalman','wristHybrid','projected','projectedGuarded','projectedEuro'];
 export const PROJECTION_DEFAULTS={extension:.35,minArmPx:12,collapseRatio:.45,stretchRatio:1.9,marginPx:12,history:15,minHistory:4,reseedAfter:3};
 const valid=(p,w,h)=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h;
 const result=(point,source,reason='')=>({point,source,reason});
@@ -14,12 +15,14 @@ export function createAnchorStream(w,h,opts={}){
  const config={...DEFAULTS,...PROJECTION_DEFAULTS,...opts};
  if(!Number.isFinite(config.extension)||config.extension<0||config.extension>1)throw Error('Extension must be in [0,1]');
  const wristStream=createWristStream(w,h,config),sideState={};let last=-Infinity;
- for(const side of Object.keys(SIDES))sideState[side]={lengths:[],rejects:0,lastObserved:-Infinity,filter:createEuroPointStream(config)};
+ for(const side of Object.keys(SIDES))sideState[side]={readTips:fingertip(),lengths:[],rejects:0,lastObserved:-Infinity,filter:createEuroPointStream(config)};
  return {config,step(sample){
   const t=sample.t;if(!Number.isFinite(t)||t<=last)throw Error('Timestamps must be strictly increasing');last=t;
   const wrist=wristStream.step(sample),anchors=Object.fromEntries(ANCHORS.map(p=>[p,{}])),geometry={};
   for(const [side,ids] of Object.entries(SIDES)){
    const s=sideState[side],wp=wrist.raw[side].point,elbow=observation(sample.landmarks,ids.elbow,w,h,config);
+   const a=s.readTips(sample.landmarks,side==='left'?15:16,t);
+   anchors.guardedTips[side]={point:a.point?{x:a.point.x*w,y:a.point.y*h}:null,source:a.source,until:t+120-(a.age||0)};
    const f=fingers[side].map(i=>observation(sample.landmarks,i,w,h,config)).filter(Boolean);
    anchors.fingers[side]=f.length?result({x:f.reduce((n,p)=>n+p.x,0)/f.length,y:f.reduce((n,p)=>n+p.y,0)/f.length},'observed','fingers'):wp?result(wp,'observed','wrist fallback'):invalid('missing');
    for(const [p,k] of [['wrist','raw'],['wristEuro','euro'],['wristKalman','kalman'],['wristHybrid','hybrid']])anchors[p][side]=wrist[k][side];
