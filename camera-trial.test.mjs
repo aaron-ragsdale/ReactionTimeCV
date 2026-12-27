@@ -16,7 +16,7 @@ const cameraTrack={getSettings:()=>({deviceId:'external'}),stop:noop,applyConstr
 navigator.mediaDevices={getUserMedia:async c=>{selected=c;return {active:true,getVideoTracks:()=>[cameraTrack],getTracks:()=>[cameraTrack]}},enumerateDevices:async()=>[{deviceId:'external',kind:'videoinput'}]};
 const html=fs.readFileSync('index.html','utf8');
 const source=html.split('<script type="module">')[1].split('</script>')[0]+`
-export {reportSample,trial,checking,modelReady,advanceCountdown,finish};
+export {pumpVideo,trackingFailure,deliveryMode,directCPU,reportSample,trial,checking,modelReady,advanceCountdown,finish};
 export function stable(){trackingReady=true;buttons()}
 `;
 const absolute=source.replaceAll("from './","from '"+new URL('.',import.meta.url).href);
@@ -37,3 +37,29 @@ el.cameraStop.click();await el.cameraBtn.click();sample(.94,100);await tick();sa
 el.cameraStop.click();await el.cameraBtn.click();sample(.8);el.cameraStop.click();await tick();assert(!app.modelReady);
 el.setupMode.value='manual';el.setupMode.onchange();assert.equal(el.cameraResolution.value,'auto');assert.equal(el.lightMode.value,'off');
 console.log('Passed camera selection, model trial, gameplay, rollback, fixed mode, constraint rejection, fast path, downshift, cancellation, manual restore');
+
+el.setupMode.value='auto';el.setupMode.onchange();
+el.video.requestVideoFrameCallback=()=>1;
+el.video.currentTime=0;el.video.readyState=2;
+await el.cameraBtn.click();
+const now=performance.now();
+app.pumpVideo(now+1400);
+assert.equal(app.deliveryMode,'poll');
+el.video.currentTime=.033;
+// The simulated GPU tracker has no detectForVideo. A failed inference should
+// restart on the CPU once, without waiting for a second camera permission.
+app.pumpVideo(now+1500);await tick();
+assert(app.directCPU);assert(app.modelReady);
+assert.equal(el.delegateMode.value,'CPU');assert.equal(el.engineMode.value,'main');
+sample(.75);assert(!app.checking);assert.equal(el.trackingMode.value,'smooth');
+el.cameraStop.click();
+await el.cameraBtn.click();
+assert(!app.directCPU);
+app.pumpVideo(now+1600);app.pumpVideo(now+8200);
+assert(!app.modelReady);assert(!el.saveTrial.disabled);
+assert.match(el.messageTitle.textContent,/No camera frames/);
+location.search='?test=1&cpu=1';
+const cpu=await import('data:text/javascript;base64,'+Buffer.from(absolute+'\n// direct CPU link').toString('base64'));
+await el.cameraBtn.click();
+assert(cpu.directCPU);assert(cpu.modelReady);assert.equal(el.delegateMode.value,'CPU');
+console.log('Passed missing callbacks, automatic CPU retry, camera timeout, and CPU-only link');
