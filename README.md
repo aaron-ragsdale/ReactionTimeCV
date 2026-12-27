@@ -6,6 +6,19 @@ REACH! is a browser-based webcam reaction game. Players reach toward targets on 
 
 Open the [game](https://aaron-ragsdale.github.io/ReactionTimeCV/), enable the camera, keep your hands visible, and select Start game. Full Classic and Lateral Shuffle require full-body visibility. Choose among Classic, Full Classic, Green only, Single target, Lateral Shuffle, Memory Sequence, and Switch; select a difficulty and 30, 60, 90, or 120 seconds. Use Full Screen for a larger play area, Show pose for tracking feedback, and Download CSV for scored events.
 
+## Camera pilot
+
+[Open Auto test](https://aaron-ragsdale.github.io/ReactionTimeCV/?test=1). The ordinary link opens Manual. This pilot lives entirely in ReactionTimeCV.
+
+1. Use the same room, lighting and approximate body size in the preview. Select a test label and the matching camera. The label is for analysis only. If camera names are hidden, enable once, then stop the camera and select the desired input.
+2. Run Classic, Normal, 30 seconds with Fixed baseline and Auto test on each setup. Reverse the order for the external webcam to reduce practice effects. Keep both hands at shoulder height until ready. Use the same player. Gameplay still randomizes targets.
+3. After each round choose Export test, then Stop camera. Enabling again starts a new file. Keep the six JSON files. They include per-second measurements, trial decisions and round events, without video or camera IDs.
+4. Compare gameplay rows (playing true) within each device first. Check pose FPS, browser frame age, both-hand visibility, render stalls and missed targets together. Frame age measures time from browser frame delivery to result receipt. Hand visibility is a proxy, not ground truth. A single pair is a smoke test. Repeat in reverse order before drawing conclusions.
+
+Fixed requests 360p Lite, GPU and worker preferred, raw lighting. Auto starts there, discards the first interval, then measures three stable intervals. If slow, it tries 240p Lite. With weaker hand coverage it tries 720p, using Full only with timing headroom. It keeps the baseline if the alternative fails to improve measurements within the pilot thresholds in camera-trial.mjs. Actual resolution can differ from the request. The existing adaptive lighting policy runs after Auto setup. Model and resolution stay fixed during play. The pilot compares the combined setup policies and does not independently measure each change.
+
+Run the simulated camera lifecycle test with `node --test camera-trial.test.mjs` on Node 24.
+
 ## Camera and performance (v12.1)
 
 Camera settings and diagnostics are collapsed by default. Expand the section in the Tracking panel to change the model, processor, resolution, or enhancement. On camera startup, the game waits at least 800 ms and checks for four consistent pose samples before showing landmarks or enabling Start. Keep shoulders and at least one hand visible briefly. This is an initial stability gate, not a change to the underlying model or active-game scoring.
