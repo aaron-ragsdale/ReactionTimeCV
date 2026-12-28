@@ -137,7 +137,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <label>Setup<select id="setupMode"><option value="manual">Manual</option><option value="fixed">Fixed baseline</option><option value="auto">Auto test</option></select></label>
 <label>Test label<select id="hardware"><option value="unlabeled">Unlabeled</option><option value="builtin">Laptop · built-in</option><option value="external">Laptop · external</option><option value="ipad">iPad</option></select></label>
 <label style="min-width:0">Camera<select style="max-width:100%" id="inputCamera"><option value="">Default / front</option></select></label>
-</div><p id="trialNote" role="status"></p></div>
+</div><p id="setupStatus" role="status">Tracking settings save automatically in this browser.</p><button type="button" id="resetSetup">Reset tracking settings</button><p id="trialNote" role="status"></p></div>
 <div class="controls"><button id="cameraBtn">Enable camera</button><button id="cameraStop" disabled>Stop camera</button><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button><button id="saveTrial" disabled>Export test</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
 <div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use the selected hand anchor below.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Hand anchor<select id="handAnchor"><option value="fingers">Fingertip average (original)</option><option value="guardedTips">Fingertips · short dropout bridge</option><option value="wrist">Wrist only (control)</option><option value="wristEuro">Wrist + One Euro</option><option value="wristKalman">Wrist + Kalman</option><option value="wristHybrid">Wrist + hybrid (prediction display only)</option><option value="projected">Simulated hand · raw</option><option value="projectedGuarded">Simulated hand · anatomy guard</option><option value="projectedEuro">Simulated hand · guarded + One Euro</option></select></label><label>Simulated hand extension<input type="number" id="projectionExtension" min="0" max="1" step=".05" value=".35"></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default; requested)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="240">240p</option><option value="360">360p (640 × 360)</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive · light + tracking trial</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred (benchmark)</option><option value="main">Main thread (comparison)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Render callbacks / pose FPS</small><strong id="actualFPS">—</strong></div><div><small>p95 inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable the camera to measure live performance. Frame age is browser delivery to result, not physical motion-to-display latency. GPU is a requested delegate.</p><p><label><input type="checkbox" id="anchorOverlay"> Compare anchors (orange wrist, pink original, green simulated hand)</label> Experimental rounds do not update personal records. Hollow cursors are predicted only and cannot score. <a href="https://aaron-ragsdale.github.io/CVModelLab/projection.html" target="_blank" rel="noopener">Hand anchor benchmark ↗</a></p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button><button id="anchorExport" disabled>Export anchor trace</button></div><p>Anchor trace contains local landmark coordinates, visibility masks and timestamps, not images. Export before restarting camera.</p></div></details><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
 <section class="panel records-panel"><div class="records-heading"><h3>Personal records</h3><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div><p id="recordSelection"></p><div class="record-grid"><div><small>Highest score</small><strong id="recordScore">—</strong></div><div><small>Most hits</small><strong id="recordHits">—</strong></div><div><small>Best avg. time</small><strong id="recordTime">—</strong></div><div><small id="recordExtraLabel">Sessions</small><strong id="recordExtra">—</strong></div></div><p id="recordStatus" role="status">Records stay in this browser. Export JSON to back them up.</p><details><summary>All personal records</summary><div id="recordTable"></div></details></section><p class="privacy">Privacy: pose inference runs locally in your browser. No camera frames are uploaded by this app. On first load, your browser downloads the MediaPipe JavaScript/WASM and model from public hosting; no account or paid API is needed.</p>
@@ -194,16 +194,67 @@ function nextGap(){const r=Math.random();return gameConfig.gap*(r<.20?randomBetw
 const $=id=>document.getElementById(id);const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let filteredPose=[];
 let activeDelegate='GPU',inferenceMs=0,poseFPS=0,poseFrames=0,fpsSince=0,trackingStatusAt=0,frameInterval=40,landmarker=null,stream=null,poseResults=null,modelReady=false,playing=false,started=0,ended=0,targets=[],nextSpawn=0,lastInfer=0,lastVideoTime=-1,prevHands={},events=[],hits=0,misses=0,redHits=0,score=0,sessionEnd=0,flashes=[],nextId=1;
-let countdownUntil=0,lastCountdownLabel='',goUntil=0;
+let countdownHeld=false,countdownUntil=0,lastCountdownLabel='',goUntil=0;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function syncDemoVisibility(){const ready=!$('overlay').classList.contains('hidden')&&!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent);const mode=$('gameMode').value;$('playDemo').hidden=!ready||mode==='shuffle'||mode==='memory'||mode==='switch';$('switchDemo').hidden=!ready||mode!=='switch';$('shuffleDemo').hidden=!ready||mode!=='shuffle';$('memoryDemo').hidden=!ready||mode!=='memory';}
-function overlay(title,description,show=true){$('overlay').classList.toggle('counting',!!countdownUntil||!!goUntil);$('messageTitle').textContent=title;$('messageText').textContent=description;$('overlay').classList.toggle('hidden',!show);syncDemoVisibility();}
+function overlay(title,description,show=true){$('overlay').classList.toggle('counting',(!!countdownUntil&&!countdownHeld)||!!goUntil);$('messageTitle').textContent=title;$('messageText').textContent=description;$('overlay').classList.toggle('hidden',!show);syncDemoVisibility();}
 function status(s){$('status').textContent=s}
 const pilotLink=new URLSearchParams(location.search).has('test');
 const cpuLink=new URLSearchParams(location.search).get('cpu')==='1';
 let directCPU=false,lastDelivery=0,deliveryMode='',pollStarted=0;
 const presets={trackingMode:'smooth',cameraResolution:'360',engineMode:'auto',delegateMode:'GPU',lightMode:'off',handAnchor:new URLSearchParams(location.search).get('anchor')==='tips'?'guardedTips':'fingers'};
 let manualSettings=null,trial=null,phase='',windows=[],checking=false,roundNumber=0;
+const settingsKey='reach.tracking.v1';
+const settingIds=[...Object.keys(presets),'projectionExtension','visualAlpha'];
+const defaults=Object.fromEntries(settingIds.map(id=>[id,$(id).value]));
+const testOverride=pilotLink||cpuLink||presets.handAnchor==='guardedTips';
+let preferredCamera='';
+function restoreSettings(values){
+  for(const id of settingIds){
+    const input=$(id),value=values?.[id];
+    if(typeof value!=='string'||!value)continue;
+    if(input.options){
+      if([...input.options].some(o=>o.value===value))input.value=value;
+    }else{
+      const probe=input.cloneNode();
+      probe.value=value;
+      if(probe.value===value&&probe.checkValidity())input.value=value;
+    }
+  }
+  $('visualAlpha').dispatchEvent(new Event('input'));
+}
+function saveSetup(){
+  if(testOverride||!$('projectionExtension').checkValidity()||!$('projectionExtension').value)return;
+  const settings=Object.fromEntries(settingIds.map(id=>[id,$(id).value]));
+  try{
+    localStorage.setItem(settingsKey,JSON.stringify({...settings,camera:preferredCamera}));
+    $('setupStatus').textContent='Tracking saved in this browser. Next visit uses these settings in Manual mode.';
+  }catch{$('setupStatus').textContent='Storage unavailable. Settings apply to this visit only.'}
+}
+function initializeSettings(){
+  if(testOverride){
+    $('setupStatus').textContent='Test link active. Saved tracking settings are unchanged.';
+    return;
+  }
+  try{
+    const saved=JSON.parse(localStorage.getItem(settingsKey));
+    if(saved){
+      restoreSettings(saved);
+      preferredCamera=typeof saved.camera==='string'?saved.camera:'';
+      $('setupStatus').textContent='Saved tracking loaded. Choose Auto test to measure again.';
+    }
+  }catch{$('setupStatus').textContent='Could not read browser settings. Using defaults.'}
+  for(const id of [...settingIds,'inputCamera'])$(id).addEventListener('change',()=>{
+    if(id==='inputCamera')preferredCamera=$(id).value;
+    if($('setupMode').value==='manual')saveSetup();
+  });
+  $('resetSetup').onclick=()=>{
+    manualSettings=null;preferredCamera='';$('inputCamera').value='';
+    $('setupMode').value='manual';restoreSettings(defaults);chooseSetup();
+    try{localStorage.removeItem(settingsKey);$('setupStatus').textContent='Tracking reset. Personal records are unchanged.'}
+    catch{$('setupStatus').textContent='Reset for this visit only. Browser storage unavailable.'}
+  };
+}
 function chooseSetup(){
   if($('setupMode').value==='manual'){
     if(manualSettings)for(const [id,v] of Object.entries(manualSettings))$(id).value=v;
@@ -211,6 +262,7 @@ function chooseSetup(){
   }else{
     manualSettings??=Object.fromEntries(Object.keys(presets).map(id=>[id,$(id).value]));
     for(const [id,v] of Object.entries(presets))$(id).value=v;
+    if($('setupMode').value==='auto'&&!testOverride)$('handAnchor').value=manualSettings.handAnchor;
   }
   $('trialNote').textContent=$('setupMode').value==='manual'?'Adjust camera settings in Tracking.':'Keep both hands at shoulder height during setup. Export each run before enabling another camera.';
   buttons();
@@ -220,10 +272,14 @@ async function listInputs(g,track){
   try{
     const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId);
     if(g!==generation||!devices.length)return;
-    const select=$('inputCamera'),current=track?.getSettings?.().deviceId||select.value;
+    const select=$('inputCamera'),current=preferredCamera||select.value;
     select.replaceChildren(new Option('Default / front',''));
     devices.forEach((d,i)=>select.add(new Option(d.label||'Camera '+(i+1),d.deviceId)));
     select.value=devices.some(d=>d.deviceId===current)?current:'';
+    if(current&&(!select.value||(track?.getSettings?.().deviceId&&track.getSettings().deviceId!==current))){
+      preferredCamera='';select.value='';
+      $('setupStatus').textContent='Saved camera unavailable. Using the default camera.';
+    }
   }catch{} // Default camera still works where enumeration is restricted.
 }
 function beginTrial(){
@@ -240,7 +296,14 @@ function beginTrial(){
 }
 function ready(reason){
   checking=false;phase='ready';trial.decision=reason;
-  if(trial.setup==='auto')$('lightMode').value='auto';
+  if(trial.setup==='auto'){
+    $('lightMode').value='auto';
+    const chosen=trial.profiles.find(p=>p.model===$('trackingMode').value&&p.height===Number($('cameraResolution').value));
+    if(chosen?.metrics.stable&&!testOverride){
+      manualSettings=Object.fromEntries(Object.keys(presets).map(id=>[id,$(id).value]));
+      saveSetup();
+    }
+  }
   const profile=$('trackingMode').value==='smooth'?'Lite':'Full';
   $('trialNote').textContent=profile+' · '+video.videoWidth+'×'+video.videoHeight+' · '+engine+' / '+activeDelegate+' · '+reason;
   if(trackingReady){
@@ -330,6 +393,7 @@ $('saveTrial').onclick=()=>{
 
 function buttons(){const busy=playing||!!countdownUntil||shuffleSetup;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing||cameraStarting;$('handAnchor').disabled=modelReady||playing||cameraStarting;$('projectionExtension').disabled=modelReady||playing||cameraStarting;$('delegateMode').disabled=modelReady||playing||cameraStarting;$('cameraResolution').disabled=modelReady||playing||cameraStarting;$('engineMode').disabled=modelReady||playing||cameraStarting;$('lightMode').disabled=busy||cameraStarting;$('cameraStop').disabled=!modelReady||busy||cameraStarting;$('perfExport').disabled=!perfSamples.length;$('anchorExport').disabled=!anchorTrace.length;$('fsStartBtn').disabled=!modelReady||!trackingReady||busy;$('fsStopBtn').disabled=!busy;$('startBtn').disabled=!modelReady||!trackingReady||busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing||cameraStarting;$('csvBtn').disabled=events.length===0;
   const locked=cameraStarting||modelReady||busy;
+  $('resetSetup').disabled=locked||testOverride;
   for(const id of ['setupMode','inputCamera','hardware'])$(id).disabled=locked;
   if($('setupMode').value!=='manual')for(const id of Object.keys(presets))$(id).disabled=true;
   if(checking)$('startBtn').disabled=$('fsStartBtn').disabled=true;
@@ -745,7 +809,18 @@ function draw(now){ctx.clearRect(0,0,W,H);
 // Initial pose acquisition: don't draw or score from unstable first predictions.
 const STARTUP_SETTLE_MS=800,STARTUP_STABLE_FRAMES=4;
 let trackingReady=false,startupCount=0,startupPrevious=null;
-function clearStartup(){trackingReady=false;startupCount=0;startupPrevious=null}
+// Keep a rolling window while the camera is open. A single visible hand
+// remains sufficient for one-handed play. Predicted cursors are excluded.
+let recentHands=[];
+function observeHands(at,count){
+  if(!count||at-(recentHands.at(-1)??at)>250)recentHands=[];
+  if(count)recentHands.push(at);
+  while(recentHands.length&&at-recentHands[0]>1100)recentHands.shift();
+}
+function liveReady(now){
+  return recentHands.length>=10&&now-recentHands.at(-1)<=200&&now-recentHands[0]>=950;
+}
+function clearStartup(){recentHands=[];countdownHeld=false;trackingReady=false;startupCount=0;startupPrevious=null}
 function startupAnchor(pts,frame){
   const a=pts?.[11],b=pts?.[12];
   if(!usable(a)||!usable(b))return null;
@@ -874,7 +949,7 @@ function acceptResult(result){
   if(pendingPose){overwrittenResults++;result.skipCollisionHistory=true;}
   result.anchorFrame=constructAnchors(result);
   pendingPose=result;poseCount++;
-  const pts=result.landmarks?.[0],trackedHands=frameHands(result.anchorFrame,pts,false).length,appliedGamma=result.gamma??1;if(trackedHands===2)handFrames++;gammaFrames[appliedGamma===1?'raw':appliedGamma===.85?'mild':'strong']++;adaptiveLight.observe({t:now,gamma:appliedGamma,coverage:trackedHands/2,pose:!!pts?.length,age:now-result.at});
+  const pts=result.landmarks?.[0],trackedHands=frameHands(result.anchorFrame,pts,false).length,appliedGamma=result.gamma??1;observeHands(result.at,trackedHands);if(trackedHands===2)handFrames++;gammaFrames[appliedGamma===1?'raw':appliedGamma===.85?'mild':'strong']++;adaptiveLight.observe({t:now,gamma:appliedGamma,coverage:trackedHands/2,pose:!!pts?.length,age:now-result.at});
   for(const [hand,ids] of Object.entries(HAND_IDS)){
    const c=candidates(pts,ids,W,H),previous=anchorLast[hand],dt=previous?result.at-previous.at:null;
    const step=(key)=>dt>0&&dt<=100&&previous[key]&&c[key]?Math.hypot(c[key].x-previous[key].x,c[key].y-previous[key].y):null;
@@ -988,6 +1063,9 @@ function loop(now){
 }
 function stopCamera(report=true){
   checking=false;
+  if(report===true&&trial?.setup==='auto'&&trial.decision&&manualSettings&&!testOverride){
+    $('setupMode').value='manual';chooseSetup();
+  }
   if(report===true)$('trialNote').textContent='Camera stopped. Export your test before enabling another camera.';
   if(playing)finish(performance.now(),true);countdownUntil=0;shuffleSetup=false;goUntil=0;
   generation++;modelReady=false;cameraStarting=false;inferenceBusy=false;
@@ -1006,8 +1084,8 @@ $('cameraBtn').addEventListener('click',async()=>{
     if(!navigator.mediaDevices?.getUserMedia)throw Error('Webcam access requires HTTPS or localhost.');
     const smooth=$('trackingMode').value==='smooth',res=$('cameraResolution').value;
     const height=res==='auto'?(smooth?360:540):Number(res);
-    const id=$('inputCamera').value;
-    const camera=await navigator.mediaDevices.getUserMedia({video:{...cameraSize(height),...(id?{deviceId:{exact:id}}:{facingMode:'user'})},audio:false});
+    const id=$('inputCamera').value||preferredCamera;
+    const camera=await navigator.mediaDevices.getUserMedia({video:{...cameraSize(height),...(id?{deviceId:{ideal:id}}:{facingMode:'user'})},audio:false});
     if(g!==generation){camera.getTracks().forEach(t=>t.stop());return;}stream=camera;video.srcObject=stream;await video.play();if(g!==generation)return;
     overlay('Camera connected','Loading pose tracking. Keep your shoulders and both hands in view.');
     const track=stream.getVideoTracks()[0];
@@ -1050,11 +1128,21 @@ function advanceCountdown(now){
   if(shuffleSetup){shuffleWait(now);return}
   if(countdownUntil){
     if(requiresFullBody()&&!fullBodyVisible(now)){countdownUntil=0;shuffleSetup=true;shuffleStable=0;shuffleLayout=null;overlay('Full body check','Tracking lost. Step back until your entire body is visible.');status('Countdown reset.');buttons();return}
+    if(!liveReady(now)){
+      if(!countdownHeld){
+        countdownHeld=true;lastCountdownLabel='';
+        overlay('Checking tracking','Keep a hand in view. The countdown will restart automatically.');
+        status('Waiting for fresh hand tracking…');
+      }
+      countdownUntil=now+3000;
+      return;
+    }
+    if(countdownHeld){countdownHeld=false;countdownUntil=now+3000;status('Tracking ready. Get ready…')}
     if(now<countdownUntil){const label=String(Math.ceil((countdownUntil-now)/1000));if(label!==lastCountdownLabel){lastCountdownLabel=label;overlay(label,requiresFullBody()?'Keep your full body in view.':'Get ready! Keep your hands in view.')}return}
     countdownUntil=0;started=now;ended=now+sessionDuration;nextSpawn=now+650;prevHands={};collisionPrevious=null;collisionCurrent=null;playing=true;roundNumber++;goUntil=now+600;overlay('GO!',activeMode==='switch'?'Read the rule!':activeMode==='memory'?'Watch the sequence!':activeMode==='shuffle'?'Shuffle left and right!':'Reach for green!');if(activeMode==='shuffle')activateShuffle(now,0);if(activeMode==='memory')memoryInit(now+600);if(activeMode==='switch')switchInit(now+600);status(activeMode==='switch'?'Follow the changing rules.':activeMode==='memory'?'Watch the sequence, then repeat it.':activeMode==='shuffle'?'Shuffle to the green target, then switch sides.':activeMode==='fullclassic'?'Hit green, avoid red, and maintain full-body positioning.':'Game running. Hit green quickly; avoid red.');buttons();updateStats(now);
   }else if(goUntil&&now>=goUntil){goUntil=0;overlay('','',false)}
 }
-$('startBtn').addEventListener('click',()=>{if(checking||!modelReady||!trackingReady||playing||countdownUntil||shuffleSetup)return;roundAnchor=handAnchor();roundExtension=projectionExtension();activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;switchGame=null;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;shuffleStable=0;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};collisionPrevious=null;collisionCurrent=null;goUntil=0;if(requiresFullBody()){shuffleSetup=true;overlay('Full body check','Stand centered with your head, hands and feet visible.');status('Checking full-body tracking…');updateStats();buttons();return}countdownUntil=performance.now()+3000;lastCountdownLabel='3';overlay('3','Get ready! Keep your hands in view.');status('Get ready…');updateStats();buttons()});
+$('startBtn').addEventListener('click',()=>{if(checking||!modelReady||!trackingReady||playing||countdownUntil||shuffleSetup)return;countdownHeld=false;roundAnchor=handAnchor();roundExtension=projectionExtension();activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;switchGame=null;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;shuffleStable=0;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};collisionPrevious=null;collisionCurrent=null;goUntil=0;if(requiresFullBody()){shuffleSetup=true;overlay('Full body check','Stand centered with your head, hands and feet visible.');status('Checking full-body tracking…');updateStats();buttons();return}countdownUntil=performance.now()+3000;lastCountdownLabel='';status('Get ready…');advanceCountdown(performance.now());updateStats();buttons()});
 $('stopBtn').addEventListener('click',()=>{if(countdownUntil||shuffleSetup){shuffleSetup=false;shuffleLayout=null;shuffleStable=0;countdownUntil=0;goUntil=0;overlay('Camera ready','Keep both hands in view, then select Start game.');status('Countdown cancelled. Ready to play.');buttons();updateStats();return}goUntil=0;finish(performance.now(),true)});
 $('fsStartBtn').addEventListener('click',()=>$('startBtn').click());
 $('fsStopBtn').addEventListener('click',()=>$('stopBtn').click());
@@ -1069,6 +1157,7 @@ $('gameMode').addEventListener('change',updateSetup);$('difficulty').addEventLis
 window.addEventListener('pagehide',stopCamera);
 window.addEventListener('pageshow',e=>{if(e.persisted)buttons()});
 $('trackingMode').value='smooth';
+initializeSettings();
 if(pilotLink)$('setupMode').value='auto';
 if(presets.handAnchor==='guardedTips'){
  $('handAnchor').value='guardedTips';
@@ -1079,6 +1168,7 @@ if(cpuLink)$('trialNote').textContent='CPU retry · Lite 360p · Direct video in
 listInputs(generation);requestAnimationFrame(loop);
 </script>
 </body></html>
+
 
 
 
