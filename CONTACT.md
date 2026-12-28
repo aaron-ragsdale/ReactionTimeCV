@@ -9,3 +9,5 @@ For an on-device comparison, choose Auto test once and hold both hands steady at
 The trial contains contact_mode, hand_step_p95_px, cursor_radius_px, green_radius_px and red_radius_px. Event rows include frame_age_ms and assisted_only. A true assisted_only means this green contact passed only with the wider radius on that segment. Timing starts at browser frame delivery. Moving-hand displacement during play is not a jitter measure.
 
 The browser module in sdk/interaction.mjs is a pinned copy of [OpenSportSense SDK interaction.mjs](https://github.com/aaron-ragsdale/OpenSportSense-SDK/blob/14c994623f7fc0fdce0803f097ad7c3437250ccc/src/interaction.mjs). Update it from that source and verify byte equality. The copy avoids a runtime dependency on a second site.
+
+Guarded fingertips are the default on a fresh setup. Existing explicit browser selections take priority. For a saved configuration, select Guarded fingertips under Hand anchor. A short visual bridge may use wrist displacement, but predicted coordinates never score. Fixed personal records remain tied to the original fingertip average.
