@@ -8,4 +8,4 @@ For an on-device comparison, choose Auto test once and hold both hands steady at
 
 The trial contains contact_mode, hand_step_p95_px, cursor_radius_px, green_radius_px and red_radius_px. Event rows include frame_age_ms and assisted_only. A true assisted_only means this green contact passed only with the wider radius on that segment. Timing starts at browser frame delivery. Moving-hand displacement during play is not a jitter measure.
 
-The browser module in sdk/interaction.mjs is a pinned copy of [OpenSportSense SDK interaction.mjs](https://github.com/aaron-ragsdale/OpenSportSense-SDK/blob/e200def821493084190eec03ba624c6a4e110a7e/src/interaction.mjs). Update it from that source and verify byte equality. The copy avoids a runtime dependency on a second site.
+The browser module in sdk/interaction.mjs is a pinned copy of [OpenSportSense SDK interaction.mjs](https://github.com/aaron-ragsdale/OpenSportSense-SDK/blob/14c994623f7fc0fdce0803f097ad7c3437250ccc/src/interaction.mjs). Update it from that source and verify byte equality. The copy avoids a runtime dependency on a second site.

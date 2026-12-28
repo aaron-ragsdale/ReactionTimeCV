@@ -143,7 +143,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <section class="panel records-panel"><div class="records-heading"><h3>Personal records</h3><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div><p id="recordSelection"></p><div class="record-grid"><div><small>Highest score</small><strong id="recordScore">—</strong></div><div><small>Most hits</small><strong id="recordHits">—</strong></div><div><small>Best avg. time</small><strong id="recordTime">—</strong></div><div><small id="recordExtraLabel">Sessions</small><strong id="recordExtra">—</strong></div></div><p id="recordStatus" role="status">Records stay in this browser. Export JSON to back them up.</p><details><summary>All personal records</summary><div id="recordTable"></div></details></section><p class="privacy">Privacy: pose inference runs locally in your browser. No camera frames are uploaded by this app. On first load, your browser downloads the MediaPipe JavaScript/WASM and model from public hosting; no account or paid API is needed.</p>
 </main>
 <script type="module">
-import {tolerance,contactGeometry,eligible,evaluate,preferCandidate} from './sdk/interaction.mjs';
+import {tolerance,contactGeometry,eligible,evaluate,preferCandidate} from './sdk/interaction.mjs?v=14c9946';
 import {baseline,alternative,decide,summarize} from './camera-trial.mjs';
 import {HAND_IDS,usable,candidates,selectHands,nearEdge} from './hand-anchor.mjs?v=1';
 import {createAnchorStream,mapAnchorHands,ANCHORS} from './hand-projection.mjs?v=2';

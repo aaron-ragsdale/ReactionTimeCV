@@ -11,7 +11,8 @@ export function tolerance(samples, profile=reachProfile) {
   const valid=rows.filter(r=>r.tracking_ready && r.pose_fps>0 && Number.isFinite(r.frame_age_p95_ms));
   if(!valid.length)return 1;
   const avg=k=>valid.reduce((s,r)=>s+r[k],0)/valid.length;
-  const fps=avg('pose_fps'),age=avg('frame_age_p95_ms');
+  // Quantize cadence so 14.8 and 15.1 fps do not toggle the radius.
+  const fps=Math.round(avg('pose_fps')),age=avg('frame_age_p95_ms');
   const cadence=fps>=25?1:fps>=20?1.15:fps>=15?1.3:fps>=10?1.5:1.7;
   const delay=age<=50?1:age<=75?1.15:age<=100?1.3:age<=140?1.5:1.7;
   return Math.min(profile.maxMultiplier,Math.max(cadence,delay));
