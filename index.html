@@ -139,10 +139,11 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <label style="min-width:0">Camera<select style="max-width:100%" id="inputCamera"><option value="">Default / front</option></select></label>
 </div><p id="setupStatus" role="status">Tracking settings save automatically in this browser.</p><button type="button" id="resetSetup">Reset tracking settings</button><p id="trialNote" role="status"></p></div>
 <div class="controls"><button id="cameraBtn">Enable camera</button><button id="cameraStop" disabled>Stop camera</button><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button><button id="saveTrial" disabled>Export test</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
-<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use the selected hand anchor below.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Hand anchor<select id="handAnchor"><option value="fingers">Fingertip average (original)</option><option value="guardedTips">Fingertips · short dropout bridge</option><option value="wrist">Wrist only (control)</option><option value="wristEuro">Wrist + One Euro</option><option value="wristKalman">Wrist + Kalman</option><option value="wristHybrid">Wrist + hybrid (prediction display only)</option><option value="projected">Simulated hand · raw</option><option value="projectedGuarded">Simulated hand · anatomy guard</option><option value="projectedEuro">Simulated hand · guarded + One Euro</option></select></label><label>Simulated hand extension<input type="number" id="projectionExtension" min="0" max="1" step=".05" value=".35"></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default; requested)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="240">240p</option><option value="360">360p (640 × 360)</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive · light + tracking trial</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred (benchmark)</option><option value="main">Main thread (comparison)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Render callbacks / pose FPS</small><strong id="actualFPS">—</strong></div><div><small>p95 inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable the camera to measure live performance. Frame age is browser delivery to result, not physical motion-to-display latency. GPU is a requested delegate.</p><p><label><input type="checkbox" id="anchorOverlay"> Compare anchors (orange wrist, pink original, green simulated hand)</label> Experimental rounds do not update personal records. Hollow cursors are predicted only and cannot score. <a href="https://aaron-ragsdale.github.io/CVModelLab/projection.html" target="_blank" rel="noopener">Hand anchor benchmark ↗</a></p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button><button id="anchorExport" disabled>Export anchor trace</button></div><p>Anchor trace contains local landmark coordinates, visibility masks and timestamps, not images. Export before restarting camera.</p></div></details><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
+<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><div class="setup-fields" id="contactPanel"><label style="grid-column:1/-1">Target contact<select id="contactMode"><option value="adaptive">Adaptive gameplay</option><option value="fixed">Fixed assessment</option></select></label><small style="grid-column:1/-1;color:#b8c7da" id="contactNote"></small></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use the selected hand anchor below.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Hand anchor<select id="handAnchor"><option value="fingers">Fingertip average (original)</option><option value="guardedTips">Fingertips · short dropout bridge</option><option value="wrist">Wrist only (control)</option><option value="wristEuro">Wrist + One Euro</option><option value="wristKalman">Wrist + Kalman</option><option value="wristHybrid">Wrist + hybrid (prediction display only)</option><option value="projected">Simulated hand · raw</option><option value="projectedGuarded">Simulated hand · anatomy guard</option><option value="projectedEuro">Simulated hand · guarded + One Euro</option></select></label><label>Simulated hand extension<input type="number" id="projectionExtension" min="0" max="1" step=".05" value=".35"></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default; requested)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="240">240p</option><option value="360">360p (640 × 360)</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive · light + tracking trial</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred (benchmark)</option><option value="main">Main thread (comparison)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Render callbacks / pose FPS</small><strong id="actualFPS">—</strong></div><div><small>p95 inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable the camera to measure live performance. Frame age is browser delivery to result, not physical motion-to-display latency. GPU is a requested delegate.</p><p><label><input type="checkbox" id="anchorOverlay"> Compare anchors (orange wrist, pink original, green simulated hand)</label> Experimental rounds do not update personal records. Hollow cursors are predicted only and cannot score. <a href="https://aaron-ragsdale.github.io/CVModelLab/projection.html" target="_blank" rel="noopener">Hand anchor benchmark ↗</a></p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button><button id="anchorExport" disabled>Export anchor trace</button></div><p>Anchor trace contains local landmark coordinates, visibility masks and timestamps, not images. Export before restarting camera.</p></div></details><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
 <section class="panel records-panel"><div class="records-heading"><h3>Personal records</h3><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div><p id="recordSelection"></p><div class="record-grid"><div><small>Highest score</small><strong id="recordScore">—</strong></div><div><small>Most hits</small><strong id="recordHits">—</strong></div><div><small>Best avg. time</small><strong id="recordTime">—</strong></div><div><small id="recordExtraLabel">Sessions</small><strong id="recordExtra">—</strong></div></div><p id="recordStatus" role="status">Records stay in this browser. Export JSON to back them up.</p><details><summary>All personal records</summary><div id="recordTable"></div></details></section><p class="privacy">Privacy: pose inference runs locally in your browser. No camera frames are uploaded by this app. On first load, your browser downloads the MediaPipe JavaScript/WASM and model from public hosting; no account or paid API is needed.</p>
 </main>
 <script type="module">
+import {tolerance,contactGeometry,eligible,evaluate,preferCandidate} from './sdk/interaction.mjs';
 import {baseline,alternative,decide,summarize} from './camera-trial.mjs';
 import {HAND_IDS,usable,candidates,selectHands,nearEdge} from './hand-anchor.mjs?v=1';
 import {createAnchorStream,mapAnchorHands,ANCHORS} from './hand-projection.mjs?v=2';
@@ -176,7 +177,7 @@ function mergeRecord(a,b){if(!a)return {...b};const times=[a.bestAvgMs,b.bestAvg
 function saveRecord(){const key=[activeMode,activeDifficulty,sessionDuration/1000].join('|');const times=events.filter(e=>e.outcome==='hit_green').map(e=>Number(e.reaction_ms)).filter(Number.isFinite);const old=records[key];const v={highestScore:score,mostHits:hits,bestAvgMs:times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):null,longestSequence:activeMode==='memory'?memoryLongest:0,sessions:(old?.sessions||0)+1,updated:new Date().toISOString()};records[key]=mergeRecord(old,v);persistRecords();renderRecords();return !old||score>old.highestScore;}
 function renderRecords(){const mode=$('gameMode').value,level=$('difficulty').value,duration=$('duration').value,key=[mode,level,duration].join('|'),v=records[key];$('recordSelection').textContent=MODE_NAMES[mode]+' · '+level[0].toUpperCase()+level.slice(1)+' · '+duration+' s'+(v?' · '+v.sessions+' completed sessions':' · No completed sessions yet');$('recordScore').textContent=v?v.highestScore.toLocaleString():'—';$('recordHits').textContent=v?v.mostHits:'—';$('recordTime').textContent=v?.bestAvgMs!=null?v.bestAvgMs+' ms':'—';$('recordExtraLabel').textContent=mode==='memory'?'Longest sequence':'Sessions';$('recordExtra').textContent=v?(mode==='memory'?v.longestSequence:v.sessions):'—';
 const root=$('recordTable');root.replaceChildren();const entries=Object.entries(records).sort(([a],[b])=>a.localeCompare(b));if(!entries.length){root.textContent='No records yet.';return}const wrap=document.createElement('div');wrap.className='record-table-wrap';const table=document.createElement('table');const head=table.createTHead().insertRow();for(const label of ['Mode','Difficulty','Duration','Score','Hits','Avg. time','Longest','Sessions']){const th=document.createElement('th');th.textContent=label;head.append(th)}const body=table.createTBody();for(const [k,v] of entries){const [mode,level,dur]=k.split('|');const row=body.insertRow();for(const value of [MODE_NAMES[mode],level,dur+' s',v.highestScore.toLocaleString(),v.mostHits,v.bestAvgMs===null?'—':v.bestAvgMs+' ms',mode==='memory'?v.longestSequence:'—',v.sessions])row.insertCell().textContent=value;}wrap.append(table);root.append(wrap);}
-function updateSetup(){const mode=$('gameMode').value,level=$('difficulty').value,m=MODES[mode],d=DIFFICULTIES[level];const shuffle=mode==='shuffle',fullClassic=mode==='fullclassic',memoryMode=mode==='memory',switchMode=mode==='switch';
+function updateSetup(){contactUI();const mode=$('gameMode').value,level=$('difficulty').value,m=MODES[mode],d=DIFFICULTIES[level];const shuffle=mode==='shuffle',fullClassic=mode==='fullclassic',memoryMode=mode==='memory',switchMode=mode==='switch';
 $('setupDescription').textContent=switchMode?({easy:'3 spaced targets · simple rules.',normal:'4 spaced targets · combined rules.',hard:'6 spread-out targets · rapid rules and repositioning.'}[level]):memoryMode?({easy:'6 dots · slower preview · longer trail.',normal:'9 dots · fading trail.',hard:'12 dots · faster preview · shorter trail.'}[level]):shuffle?({easy:'Closer targets · fixed height.',normal:'Wider targets · fixed height.',hard:'Wider targets · changing heights.'}[level]):m.label+' '+d.label+'.';
 $('playInstructions').textContent=switchMode?'Read the current rule and reach for a matching target. Rules change throughout the game.':memoryMode?'Watch the sequence, then hold your hand briefly over each dot in the same order.':shuffle?'Keep your full body in view. Shuffle left and right to hit green targets. Stay back for full points.':fullClassic?'Keep your entire body in view. Hit green targets, avoid red, and stay back and upright for full points.':'Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.';
 $('stageHint').innerHTML=switchMode?'Read the rule · hit a matching target':memoryMode?'Watch the pattern · repeat in order':shuffle?'Shuffle left ↔ right · hit <span style="color:#68ffc2;font-weight:800">green</span>': 'Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span>';
@@ -185,7 +186,20 @@ if(!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].
 }
 
 const HAND_CURSOR_RADIUS=18;
-const GREEN_HIT_PADDING=22,RED_HIT_PADDING=8;
+let assisted=false,scale=1,steps=[],contactAge=null;
+const classicMode=m=>['classic','fullclassic','green','single'].includes(m);
+function contactUI(){
+ const enabled=classicMode($('gameMode').value);
+ $('contactPanel').style.display=enabled?'':'none';
+ const adaptive=$('contactMode').value==='adaptive';
+ const g=contactGeometry(adaptive,scale);
+ $('contactNote').textContent=adaptive?
+   'Green reach expands as tracking slows. Red needs a closer touch. Personal records off. Current radius '+g.green_radius_px+' px.':
+   'Fixed contact sizes. Original scoring and personal record rules.';
+}
+function currentGeometry(){
+ return contactGeometry(playing?assisted:classicMode($('gameMode').value)&&$('contactMode').value==='adaptive',scale);
+}
 // Exponential smoothing: larger weights follow motion faster, smaller weights reduce jitter.
 let visualAlpha=.85; // Display only; hit detection uses unsmoothed model output.
 const randomBetween=(min,max)=>min+Math.random()*(max-min);
@@ -205,7 +219,7 @@ let directCPU=false,lastDelivery=0,deliveryMode='',pollStarted=0;
 const presets={trackingMode:'smooth',cameraResolution:'360',engineMode:'auto',delegateMode:'GPU',lightMode:'off',handAnchor:new URLSearchParams(location.search).get('anchor')==='tips'?'guardedTips':'fingers'};
 let manualSettings=null,trial=null,phase='',windows=[],checking=false,roundNumber=0;
 const settingsKey='reach.tracking.v1';
-const settingIds=[...Object.keys(presets),'projectionExtension','visualAlpha'];
+const settingIds=['contactMode',...Object.keys(presets),'projectionExtension','visualAlpha'];
 const defaults=Object.fromEntries(settingIds.map(id=>[id,$(id).value]));
 const testOverride=pilotLink||cpuLink||presets.handAnchor==='guardedTips';
 let preferredCamera='';
@@ -250,7 +264,7 @@ function initializeSettings(){
   });
   $('resetSetup').onclick=()=>{
     manualSettings=null;preferredCamera='';$('inputCamera').value='';
-    $('setupMode').value='manual';restoreSettings(defaults);chooseSetup();
+    $('setupMode').value='manual';restoreSettings(defaults);contactUI();chooseSetup();
     try{localStorage.removeItem(settingsKey);$('setupStatus').textContent='Tracking reset. Personal records are unchanged.'}
     catch{$('setupStatus').textContent='Reset for this visit only. Browser storage unavailable.'}
   };
@@ -299,7 +313,7 @@ function ready(reason){
   if(trial.setup==='auto'){
     $('lightMode').value='auto';
     const chosen=trial.profiles.find(p=>p.model===$('trackingMode').value&&p.height===Number($('cameraResolution').value));
-    if(chosen?.metrics.stable&&!testOverride){
+    if(chosen?.metrics.stable&&chosen.metrics.viable!==false&&!testOverride){
       manualSettings=Object.fromEntries(Object.keys(presets).map(id=>[id,$(id).value]));
       saveSetup();
     }
@@ -327,7 +341,10 @@ function reportSample(s){
   const n=windows.length;
   // Ignore warm-up and collect three complete windows after pose acquisition.
   if(n<4)return;
-  const m=summarize(windows.slice(-3));
+  const recent=windows.slice(-3);
+  const reach=classicMode($('gameMode').value);
+  const summary=summarize(recent);
+  const m=reach?evaluate(recent,summary):summary;
   if(!m.stable && n<12)return;
   if(phase==='baseline'&&!m.stable&&m.age<=250&&n===12)status('Hold still with both hands visible.');
   const profile={model:s.model,height:Number($('cameraResolution').value),actual:[s.camera_width,s.camera_height],metrics:m};
@@ -336,12 +353,14 @@ function reportSample(s){
     if(directCPU)return ready(m.stable?'CPU recovery · Lite 360p requested.':'CPU active. Waiting for a steady pose.');
     if(!m.stable&&Number.isFinite(m.age)&&m.age>250)return switchProfile({model:'smooth',height:240},'candidate');
     if(!m.stable)return ready('Inconclusive setup. Check framing and lighting, then retry.');
-    const next=alternative(m);
+    if(reach&&m.viable&&m.fps>=16)return ready('Lite meets timing, visibility and steady-hand limits.');
+    const next=reach&&!m.viable&&m.fps>=16&&m.age<=85
+      ?{model:'standard',height:360}:alternative(m);
     if(!next)return ready('Lite meets speed and hand visibility goals.');
     switchProfile(next,'candidate');
   }else{
     const first=trial.profiles[0].metrics;
-    const [keep,reason]=!first.stable&&m.stable&&m.frames>=18&&m.age<200
+    const [keep,reason]=reach?preferCandidate(first,m):!first.stable&&m.stable&&m.frames>=18&&m.age<200
       ?[true,'Lower resolution restored tracking']:decide(first,m);
     if(keep)ready(reason);
     else switchProfile(baseline,'restore',reason);
@@ -391,7 +410,7 @@ $('saveTrial').onclick=()=>{
   a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
 
-function buttons(){const busy=playing||!!countdownUntil||shuffleSetup;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing||cameraStarting;$('handAnchor').disabled=modelReady||playing||cameraStarting;$('projectionExtension').disabled=modelReady||playing||cameraStarting;$('delegateMode').disabled=modelReady||playing||cameraStarting;$('cameraResolution').disabled=modelReady||playing||cameraStarting;$('engineMode').disabled=modelReady||playing||cameraStarting;$('lightMode').disabled=busy||cameraStarting;$('cameraStop').disabled=!modelReady||busy||cameraStarting;$('perfExport').disabled=!perfSamples.length;$('anchorExport').disabled=!anchorTrace.length;$('fsStartBtn').disabled=!modelReady||!trackingReady||busy;$('fsStopBtn').disabled=!busy;$('startBtn').disabled=!modelReady||!trackingReady||busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing||cameraStarting;$('csvBtn').disabled=events.length===0;
+function buttons(){const busy=playing||!!countdownUntil||shuffleSetup;$('contactMode').disabled=busy;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing||cameraStarting;$('handAnchor').disabled=modelReady||playing||cameraStarting;$('projectionExtension').disabled=modelReady||playing||cameraStarting;$('delegateMode').disabled=modelReady||playing||cameraStarting;$('cameraResolution').disabled=modelReady||playing||cameraStarting;$('engineMode').disabled=modelReady||playing||cameraStarting;$('lightMode').disabled=busy||cameraStarting;$('cameraStop').disabled=!modelReady||busy||cameraStarting;$('perfExport').disabled=!perfSamples.length;$('anchorExport').disabled=!anchorTrace.length;$('fsStartBtn').disabled=!modelReady||!trackingReady||busy;$('fsStopBtn').disabled=!busy;$('startBtn').disabled=!modelReady||!trackingReady||busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing||cameraStarting;$('csvBtn').disabled=events.length===0;
   const locked=cameraStarting||modelReady||busy;
   $('resetSetup').disabled=locked||testOverride;
   for(const id of ['setupMode','inputCamera','hardware'])$(id).disabled=locked;
@@ -502,6 +521,10 @@ function segmentHit(a,b,t,r){
 let collisionPrevious=null,collisionCurrent=null;
 function captureCollisionFrame(now){
   const next={time:now,hands:handsFromPose(false)};collisionPrevious=collisionCurrent;collisionCurrent=next;
+  for(const h of next.hands){
+    const p=collisionPrevious?.hands.find(v=>v.hand===h.hand);
+    if(p&&now-collisionPrevious.time<=180)steps.push(Math.hypot(h.x-p.x,h.y-p.y));
+  }
 }
 function rawContact(hand,t,r,now,requireEntry=true){
   const previous=collisionPrevious,cur=collisionCurrent;if(!cur||cur.time<t.born+MIN_SPAWN_GRACE||cur.time>now)return null;
@@ -731,12 +754,12 @@ function spawnTarget(now){
   }
 }
 function record(t,outcome,now,hand='',quality=null){const reaction=outcome==='miss_green'?null:Math.max(0,Math.round(now-t.born));const basePoints=outcome==='hit_green'?greenPoints(reaction):outcome==='hit_red'?-RED_PENALTY:0;const delta=quality?Math.round(basePoints*quality.factor):basePoints;if(quality&&quality.reasons.length){shuffleFeedback={now,text:quality.reasons.join(' · ')+' · −'+(basePoints-delta)+' pts'};}score=Math.max(0,score+delta);if(outcome==='hit_green')hits++;if(outcome==='hit_red')redHits++;if(outcome==='miss_green')misses++;
-  events.push({game_mode:activeMode,difficulty:activeDifficulty,duration_s:sessionDuration/1000,event:events.length+1,active_at_spawn:t.active_at_spawn,target_id:t.id,target_color:t.kind,outcome,hand,reaction_ms:reaction??'',points_delta:delta,base_points:basePoints,form_penalty:quality?basePoints-delta:0,form_reason:quality?quality.reasons.join('; '):'',body_scale_ratio:quality?.ratio?.toFixed(3)??'',torso_lean_deg:quality?.lean?.toFixed(1)??'',full_pose_fraction:quality?.visibility?.toFixed(2)??'',score_after:score,target_x:Math.round(t.x),target_y:Math.round(t.y),elapsed_ms:Math.round(now-started)});
+  events.push({...currentGeometry(),frame_age_ms:hand?Math.round(contactAge):'',assisted_only:!!t.assistedOnly,game_mode:activeMode,difficulty:activeDifficulty,duration_s:sessionDuration/1000,event:events.length+1,active_at_spawn:t.active_at_spawn,target_id:t.id,target_color:t.kind,outcome,hand,reaction_ms:reaction??'',points_delta:delta,base_points:basePoints,form_penalty:quality?basePoints-delta:0,form_reason:quality?quality.reasons.join('; '):'',body_scale_ratio:quality?.ratio?.toFixed(3)??'',torso_lean_deg:quality?.lean?.toFixed(1)??'',full_pose_fraction:quality?.visibility?.toFixed(2)??'',score_after:score,target_x:Math.round(t.x),target_y:Math.round(t.y),elapsed_ms:Math.round(now-started)});
   flashes.push({x:t.x,y:t.y,time:performance.now(),color:quality&&quality.factor<1?'#ffb15f':outcome==='hit_red'?'#ff696f':outcome==='hit_green'?'#6bffbd':'#ffb15f',label:delta>0?'+'+delta:delta<0?String(delta):'MISS'});targets=targets.filter(v=>v.id!==t.id);
 }
 function finish(now,aborted=false){if(!playing)return;
-  trial?.rounds.push({round:roundNumber,mode:activeMode,difficulty:activeDifficulty,duration:sessionDuration/1000,aborted,score,hits,misses,redHits,events:[...events]});
-  const newRecord=!aborted&&roundAnchor==='fingers'&&saveRecord();playing=false;shuffleLayout=null;sessionEnd=now;targets=[];updateStats(now);buttons();const times=events.filter(e=>e.outcome==='hit_green').map(e=>e.reaction_ms);overlay(aborted?'Session stopped':newRecord?'New personal best!':'Time!',`${score.toLocaleString()} points · ${activeMode==='switch'?hits+' correct · '+redHits+' wrong · best streak '+(switchGame?.bestStreak||0):activeMode==='memory'?memoryRounds+' sequences · longest '+memoryLongest+' · '+redHits+' wrong selections':hits+' green hits · '+redHits+' red hits · '+misses+' missed greens'} · ${times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms average':'No scored hits'}. Press Start game to play again.`);status('Session complete. Export the target events with Download CSV.'+(roundAnchor!=='fingers'?' Experimental round: personal records unchanged.':''))}
+  trial?.rounds.push({round:roundNumber,contact_mode:assisted?"adaptive":"fixed",mode:activeMode,difficulty:activeDifficulty,duration:sessionDuration/1000,aborted,score,hits,misses,redHits,events:[...events]});
+  const newRecord=!assisted&&!aborted&&roundAnchor==='fingers'&&saveRecord();playing=false;shuffleLayout=null;sessionEnd=now;targets=[];updateStats(now);buttons();const times=events.filter(e=>e.outcome==='hit_green').map(e=>e.reaction_ms);overlay(aborted?'Session stopped':newRecord?'New personal best!':'Time!',`${score.toLocaleString()} points · ${activeMode==='switch'?hits+' correct · '+redHits+' wrong · best streak '+(switchGame?.bestStreak||0):activeMode==='memory'?memoryRounds+' sequences · longest '+memoryLongest+' · '+redHits+' wrong selections':hits+' green hits · '+redHits+' red hits · '+misses+' missed greens'} · ${times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms average':'No scored hits'}. Press Start game to play again.`);status('Session complete. Export the target events with Download CSV.'+(assisted?' Adaptive gameplay. Personal records unchanged.':roundAnchor!=='fingers'?' Experimental round: personal records unchanged.':''))}
 let freshPose=false;
 function gameStep(now){
   if(!playing)return;
@@ -759,13 +782,17 @@ function gameStep(now){
     }
   }
   if(!freshPose){updateStats(now);return}
+  const geometry=currentGeometry();
+  contactAge=now-collisionCurrent?.time;
   const candidates=[];
   for(const hand of collisionCurrent?.hands||[]){
     for(const t of targets){
       if(now-t.born<MIN_SPAWN_GRACE)continue;
-      const threshold=RADIUS+HAND_CURSOR_RADIUS+(t.kind==='green'?Math.max(0,GREEN_HIT_PADDING-HAND_CURSOR_RADIUS):0);
+      if(!eligible(hand,t,contactAge,geometry,RADIUS))continue;
+      const threshold=RADIUS+(t.kind==='green'?geometry.green_radius_px:geometry.red_radius_px);
       const at=rawContact(hand,t,threshold,now,true);
-      if(at!==null)candidates.push({hand:hand.hand,t,at});
+      if(at!==null)candidates.push({hand:hand.hand,t,at,
+        assistedOnly:assisted&&t.kind==='green'&&rawContact(hand,t,RADIUS+22,now,true)===null});
     }
   }
   candidates.sort((a,b)=>a.at-b.at);
@@ -773,7 +800,7 @@ function gameStep(now){
   for(const c of candidates){
     if(scoredHands.has(c.hand)||!targets.some(t=>t.id===c.t.id))continue;
     const quality=activeMode==='fullclassic'&&c.t.kind==='green'?shuffleQuality(now):null;
-    record(c.t,c.t.kind==='green'?'hit_green':'hit_red',c.at,c.hand,quality);scoredHands.add(c.hand);
+    c.t.assistedOnly=c.assistedOnly;record(c.t,c.t.kind==='green'?'hit_green':'hit_red',c.at,c.hand,quality);scoredHands.add(c.hand);
   }
   updateStats(now);
 }
@@ -800,7 +827,7 @@ function draw(now){ctx.clearRect(0,0,W,H);
   for(const t of targets){const pulse=1+.05*Math.sin(now/110),green=t.kind==='green';ctx.shadowBlur=30;ctx.shadowColor=green?'#49e69a':'#ff566a';ctx.fillStyle=green?'rgba(26,223,132,.23)':'rgba(255,58,82,.24)';ctx.beginPath();ctx.arc(t.x,t.y,(RADIUS+13)*pulse,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=green?'#4af5a5':'#ff5268';ctx.beginPath();ctx.arc(t.x,t.y,RADIUS*pulse,0,Math.PI*2);ctx.fill();ctx.fillStyle=green?'#0f583e':'#661a2b';ctx.beginPath();ctx.arc(t.x,t.y,12,0,Math.PI*2);ctx.fill();const remaining=Math.max(0,(t.expires-now)/t.lifetime);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.beginPath();ctx.arc(t.x,t.y,RADIUS+8,-Math.PI/2,-Math.PI/2+remaining*2*Math.PI);ctx.stroke()}
   flashes=flashes.filter(f=>now-f.time<650);for(const f of flashes){const age=now-f.time;ctx.globalAlpha=1-age/650;ctx.strokeStyle=f.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,RADIUS+15+age/13,0,Math.PI*2);ctx.stroke();ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.fillStyle=f.color;ctx.fillText(f.label,f.x,f.y-65-age/20);ctx.globalAlpha=1}
   if($('poseCheck').checked){
-     ctx.save();for(const h of handsFromPose()){ctx.fillStyle='rgba(140,247,255,.65)';ctx.strokeStyle=h.source==='predicted'?'#ffce7a':'#e2fcff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(h.x,h.y,HAND_CURSOR_RADIUS,0,Math.PI*2);if(h.source==='predicted')ctx.setLineDash([4,3]);else ctx.fill();ctx.stroke();ctx.setLineDash([]);}ctx.restore();
+     ctx.save();for(const h of handsFromPose()){ctx.fillStyle='rgba(140,247,255,.65)';ctx.strokeStyle=h.source==='predicted'?'#ffce7a':'#e2fcff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(h.x,h.y,currentGeometry().cursor_radius_px,0,Math.PI*2);if(h.source==='predicted')ctx.setLineDash([4,3]);else ctx.fill();ctx.stroke();ctx.setLineDash([]);}ctx.restore();
    }
    if($('anchorOverlay').checked){const pts=poseResults?.landmarks?.[0],f=poseResults?.anchorFrame;ctx.save();for(const [side,ids] of Object.entries(HAND_IDS)){const c=candidates(pts,ids,W,H);const proj=f?.anchors.projectedEuro[side]?.point;const mapped=proj?{x:(1-proj.x/f.w)*W,y:proj.y/f.h*H}:null;for(const [p,color] of [[c.wrist,'#ffb454'],[c.raw,'#ff84dc'],[mapped,'#68f2a0']]){if(!p)continue;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);ctx.stroke();}}ctx.restore();}
    if(requiresFullBody()&&playing)drawShuffleFeedback(now);
@@ -846,7 +873,7 @@ function stabilizeStartup(result){
   startupPrevious={...anchor,at:result.at};
   if(result.at-cameraReadyAt<STARTUP_SETTLE_MS||startupCount<STARTUP_STABLE_FRAMES)return false;
   trackingReady=true;filteredPose=[];collisionPrevious=null;collisionCurrent=null;
-  if(checking){overlay('Testing camera','Hold both hands at shoulder height.');status('Measuring tracking speed and hand visibility…');buttons();return true;}
+  if(checking){overlay('Testing camera','Hold both hands still at shoulder height.');status('Measuring tracking speed and hand visibility…');buttons();return true;}
   overlay('Camera ready',requiresFullBody($('gameMode').value)?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':'Keep both hands in view. Select Start game when ready.');
   status('Tracking stable. Ready to play · '+(engine==='worker'?'Worker':'Main thread')+' / '+activeDelegate+(fallbackNote?' (fallback)':'')+'.');
   buttons();return true;
@@ -878,10 +905,10 @@ function measureLight(now){
 function gammaForFrame(now){
   gammaCurrent=adaptiveLight.choose($('lightMode').value,now,playing);enhancing=gammaCurrent!==1;return gammaCurrent;
 }
-function resetTracking(){
+function resetTracking(){steps=[];scale=1;contactAge=null;
   filteredPose=[];poseResults=null;prevHands={};collisionPrevious=null;collisionCurrent=null;pendingPose=null;lastInfer=0;anchorStream=null;anchorShape=null;
 }
-function resetPerf(){
+function resetPerf(){steps=[];scale=1;contactAge=null;
   rawLight=null;lightAt=-Infinity;lightProbe=null;lightProbeMs=[];gammaFrames={raw:0,mild:0,strong:0};gammaCurrent=1;adaptiveLight.reset(performance.now());enhancing=false;perfSamples=[];anchorTrace=[];anchorLast={};perfSince=performance.now();
   cameraFrames=renderFrames=skippedFrames=handFrames=poseCount=submittedFrames=staleResults=overwrittenResults=unobservedFrames=0;latencies=[];ages=[];preprocessTimes=[];bitmapTimes=[];roundTripTimes=[];renderGaps=[];lastPresented=null;lastRenderTick=null;
 }
@@ -895,6 +922,9 @@ function showPerf(now){
     camera_width:video.videoWidth,camera_height:video.videoHeight,camera_fps:+(cameraFrames/sec).toFixed(1),render_fps:+(renderFrames/sec).toFixed(1),pose_fps:+(poseCount/sec).toFixed(1),
     inference_median_ms:median(latencies),inference_p95_ms:p95(latencies),frame_age_p95_ms:p95(ages),preprocess_p95_ms:p95(preprocessTimes),bitmap_p95_ms:p95(bitmapTimes),round_trip_p95_ms:p95(roundTripTimes),render_gap_p95_ms:p95(renderGaps),render_gaps_over_50ms:renderGaps.filter(g=>g>50).length,observed_frames:cameraFrames,submitted_frames:submittedFrames,accepted_frames:poseCount,skipped_frames:skippedFrames,unobserved_presented_frames:video.requestVideoFrameCallback?unobservedFrames:null,stale_results:staleResults,overwritten_results:overwrittenResults,
     hand_anchor:handAnchor(),projection_extension:projectionExtension(),both_hands_fraction:poseCount?handFrames/poseCount:null,luma:rawLight===null?null:Math.round(rawLight),enhancement:enhancing,light_mode:$('lightMode').value,adaptive_policy:'coverage-trial-v1',gamma_current:gammaCurrent,gamma_raw_frames:gammaFrames.raw,gamma_mild_frames:gammaFrames.mild,gamma_strong_frames:gammaFrames.strong,lighting_class:lighting.lighting,center_luma:lightProbe?.centerMean??null,dark_fraction:lightProbe?.dark??null,center_dark_fraction:lightProbe?.centerDark??null,bright_fraction:lightProbe?.bright??null,lighting_probe_p95_ms:p95(lightProbeMs),adaptive_state:lighting.state,adaptive_reason:lighting.reason,adaptive_baseline_coverage:lighting.baseline?.coverage??lighting.decision?.baseline?.coverage??null,adaptive_baseline_fps:lighting.baseline?.fps??lighting.decision?.baseline?.fps??null,adaptive_window_coverage:lighting.window?.coverage??null,adaptive_trial_coverage:lighting.decision?.candidate?.coverage??null,adaptive_trial_fps:lighting.decision?.candidate?.fps??null,adaptive_trial_accepted:lighting.decision?.accepted??null,tracking_ready:trackingReady,playing,game_mode:activeMode};
+  sample.hand_step_p95_px=p95(steps);steps=[];
+  scale=tolerance([...perfSamples.slice(-2),sample]);
+  Object.assign(sample,currentGeometry());contactUI();
   perfSamples.push(sample);if(perfSamples.length>7200)perfSamples.shift();
   const fmt=n=>n===null?'—':Math.round(n)+' ms';
   $('actualCamera').textContent=sample.camera_width+'×'+sample.camera_height+' · '+sample.camera_fps+' fps';
@@ -1114,7 +1144,7 @@ async function loadTracker(g){
     overlay('Stabilizing tracking','Face the camera and hold still briefly. Keep your shoulders and at least one hand visible.');
     lastDelivery=performance.now();pollStarted=0;deliveryMode=video.requestVideoFrameCallback?'callback':'poll';
     status('Camera connected. Checking the initial pose…');buttons();scheduleCamera();
-    if(checking){overlay('Testing camera','Hold both hands at shoulder height.');$('trialNote').textContent='Measuring '+(phase==='baseline'?'Lite baseline':'alternative')+' · '+engine+' / '+activeDelegate+'…';}
+    if(checking){overlay('Testing camera','Hold both hands still at shoulder height.');$('trialNote').textContent='Measuring '+(phase==='baseline'?'Lite baseline':'alternative')+' · '+engine+' / '+activeDelegate+'…';}
 }
 $('cameraStop').addEventListener('click',()=>stopCamera());
 $('anchorExport').addEventListener('click',()=>{if(!anchorTrace.length)return;const keys=Object.keys(anchorTrace[0]),q=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...anchorTrace.map(r=>keys.map(k=>q(r[k])).join(','))].join('\r\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=url;a.download='reach-anchor-trace-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);});
@@ -1142,13 +1172,13 @@ function advanceCountdown(now){
     countdownUntil=0;started=now;ended=now+sessionDuration;nextSpawn=now+650;prevHands={};collisionPrevious=null;collisionCurrent=null;playing=true;roundNumber++;goUntil=now+600;overlay('GO!',activeMode==='switch'?'Read the rule!':activeMode==='memory'?'Watch the sequence!':activeMode==='shuffle'?'Shuffle left and right!':'Reach for green!');if(activeMode==='shuffle')activateShuffle(now,0);if(activeMode==='memory')memoryInit(now+600);if(activeMode==='switch')switchInit(now+600);status(activeMode==='switch'?'Follow the changing rules.':activeMode==='memory'?'Watch the sequence, then repeat it.':activeMode==='shuffle'?'Shuffle to the green target, then switch sides.':activeMode==='fullclassic'?'Hit green, avoid red, and maintain full-body positioning.':'Game running. Hit green quickly; avoid red.');buttons();updateStats(now);
   }else if(goUntil&&now>=goUntil){goUntil=0;overlay('','',false)}
 }
-$('startBtn').addEventListener('click',()=>{if(checking||!modelReady||!trackingReady||playing||countdownUntil||shuffleSetup)return;countdownHeld=false;roundAnchor=handAnchor();roundExtension=projectionExtension();activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;switchGame=null;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;shuffleStable=0;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};collisionPrevious=null;collisionCurrent=null;goUntil=0;if(requiresFullBody()){shuffleSetup=true;overlay('Full body check','Stand centered with your head, hands and feet visible.');status('Checking full-body tracking…');updateStats();buttons();return}countdownUntil=performance.now()+3000;lastCountdownLabel='';status('Get ready…');advanceCountdown(performance.now());updateStats();buttons()});
+$('startBtn').addEventListener('click',()=>{if(checking||!modelReady||!trackingReady||playing||countdownUntil||shuffleSetup)return;countdownHeld=false;assisted=classicMode($('gameMode').value)&&$('contactMode').value==='adaptive';roundAnchor=handAnchor();roundExtension=projectionExtension();activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;switchGame=null;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;shuffleStable=0;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};collisionPrevious=null;collisionCurrent=null;goUntil=0;if(requiresFullBody()){shuffleSetup=true;overlay('Full body check','Stand centered with your head, hands and feet visible.');status('Checking full-body tracking…');updateStats();buttons();return}countdownUntil=performance.now()+3000;lastCountdownLabel='';status('Get ready…');advanceCountdown(performance.now());updateStats();buttons()});
 $('stopBtn').addEventListener('click',()=>{if(countdownUntil||shuffleSetup){shuffleSetup=false;shuffleLayout=null;shuffleStable=0;countdownUntil=0;goUntil=0;overlay('Camera ready','Keep both hands in view, then select Start game.');status('Countdown cancelled. Ready to play.');buttons();updateStats();return}goUntil=0;finish(performance.now(),true)});
 $('fsStartBtn').addEventListener('click',()=>$('startBtn').click());
 $('fsStopBtn').addEventListener('click',()=>$('stopBtn').click());
 $('fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement===$('stage'))await document.exitFullscreen();else await $('stage').requestFullscreen()}catch(e){status('Unable to enter full screen: '+e.message)}});
 document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===$('stage');$('fullscreenBtn').textContent=active?'⛶ Exit Full Screen':'⛶ Full Screen';$('fullscreenBtn').setAttribute('aria-label',active?'Exit full screen':'Enter full screen')});
-$('csvBtn').addEventListener('click',()=>{if(!events.length)return;const headers=['hand_anchor','projection_extension','game_mode','difficulty','duration_s','event','active_at_spawn','target_id','target_color','outcome','hand','reaction_ms','points_delta','base_points','form_penalty','form_reason','body_scale_ratio','torso_lean_deg','full_pose_fraction','score_after','target_x','target_y','elapsed_ms','memory_round','sequence_length','sequence_step','expected_dot','selected_dot','contact_ms','sequence_complete','sequence_bonus','switch_rule','rule_complexity','rule_number','board_number','ms_since_rule','target_shape','correct_selection','least_common_color','switch_streak','board_colors'];const csv=[headers.join(','),...events.map(e=>headers.map(k=>k==='hand_anchor'?roundAnchor:k==='projection_extension'?roundExtension:e[k]??'').join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='reach-session-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('csvBtn').addEventListener('click',()=>{if(!events.length)return;const headers=['contact_mode','green_radius_px','red_radius_px','cursor_radius_px','frame_age_ms','assisted_only','hand_anchor','projection_extension','game_mode','difficulty','duration_s','event','active_at_spawn','target_id','target_color','outcome','hand','reaction_ms','points_delta','base_points','form_penalty','form_reason','body_scale_ratio','torso_lean_deg','full_pose_fraction','score_after','target_x','target_y','elapsed_ms','memory_round','sequence_length','sequence_step','expected_dot','selected_dot','contact_ms','sequence_complete','sequence_bonus','switch_rule','rule_complexity','rule_number','board_number','ms_since_rule','target_shape','correct_selection','least_common_color','switch_streak','board_colors'];const csv=[headers.join(','),...events.map(e=>headers.map(k=>k==='contact_mode'?(assisted?'adaptive':'fixed'):k==='hand_anchor'?roundAnchor:k==='projection_extension'?roundExtension:e[k]??'').join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='reach-session-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
 $('exportRecords').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='reach-personal-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)});
 $('importRecords').addEventListener('click',()=>$('recordsFile').click());
 $('recordsFile').addEventListener('change',async()=>{const file=$('recordsFile').files[0];if(!file)return;try{if(file.size>1000000)throw Error('File too large');const data=JSON.parse(await file.text());if(data.version!==1)throw Error('Unsupported record version');const imported=cleanRecords(data.records);for(const [k,v] of Object.entries(imported))records[k]=mergeRecord(records[k],v);persistRecords();renderRecords();$('recordStatus').textContent=storageOK?'Records merged successfully.':'Records merged in memory only. Export JSON to save.';}catch(e){$('recordStatus').textContent='Import failed: '+e.message}finally{$('recordsFile').value=''}});
@@ -1157,7 +1187,7 @@ $('gameMode').addEventListener('change',updateSetup);$('difficulty').addEventLis
 window.addEventListener('pagehide',stopCamera);
 window.addEventListener('pageshow',e=>{if(e.persisted)buttons()});
 $('trackingMode').value='smooth';
-initializeSettings();
+initializeSettings();contactUI();$('contactMode').addEventListener('change',()=>{contactUI();if($('setupMode').value!=='manual')saveSetup()});
 if(pilotLink)$('setupMode').value='auto';
 if(presets.handAnchor==='guardedTips'){
  $('handAnchor').value='guardedTips';

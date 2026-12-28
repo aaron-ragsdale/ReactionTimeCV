@@ -1,0 +1,11 @@
+# Target contact
+
+Choose Adaptive gameplay or Fixed assessment in Game setup. Classic, Full Classic, Green only and Single target use this setting. Shuffle, Memory and Switch retain their existing rules.
+
+The adaptive cursor shows the green contact radius. The red penalty area is smaller and requires observed contact. Adaptive rounds never update personal records. Fixed assessment uses the original contact rules. Keep camera, model, hand anchor and difficulty consistent across assessment sessions.
+
+For an on-device comparison, choose Auto test once and hold both hands steady at shoulder height. Use the same camera session for two 30-second Classic rounds, one per contact setting. Record intentional reaches, missed touches, accidental hits and false penalties separately. Download each event CSV before the next round. Save the trial JSON and anchor trace before restarting the camera.
+
+The trial contains contact_mode, hand_step_p95_px, cursor_radius_px, green_radius_px and red_radius_px. Event rows include frame_age_ms and assisted_only. A true assisted_only means this green contact passed only with the wider radius on that segment. Timing starts at browser frame delivery. Moving-hand displacement during play is not a jitter measure.
+
+The browser module in sdk/interaction.mjs is a pinned copy of [OpenSportSense SDK interaction.mjs](https://github.com/aaron-ragsdale/OpenSportSense-SDK/blob/e200def821493084190eec03ba624c6a4e110a7e/src/interaction.mjs). Update it from that source and verify byte equality. The copy avoids a runtime dependency on a second site.
