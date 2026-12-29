@@ -238,7 +238,7 @@ function nextGap(){const r=Math.random();return gameConfig.gap*(r<.20?randomBetw
 const $=id=>document.getElementById(id);const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let filteredPose=[];
 let activeDelegate='GPU',inferenceMs=0,poseFPS=0,poseFrames=0,fpsSince=0,trackingStatusAt=0,frameInterval=40,landmarker=null,stream=null,poseResults=null,modelReady=false,playing=false,started=0,ended=0,targets=[],nextSpawn=0,lastInfer=0,lastVideoTime=-1,prevHands={},events=[],hits=0,misses=0,redHits=0,score=0,sessionEnd=0,flashes=[],nextId=1;
-let countdownUntil=0,lastCountdownLabel='',goUntil=0;
+let startRequested=false,countdownUntil=0,lastCountdownLabel='',goUntil=0;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function syncDemoVisibility(){const ready=!$('overlay').classList.contains('hidden')&&!playing&&!countdownUntil&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent);const mode=$('gameMode').value;$('playDemo').hidden=!ready||mode==='shuffle'||mode==='memory'||mode==='switch';$('switchDemo').hidden=!ready||mode!=='switch';$('shuffleDemo').hidden=!ready||mode!=='shuffle';$('memoryDemo').hidden=!ready||mode!=='memory';}
 function overlay(title,description,show=true){$('overlay').classList.toggle('counting',!!countdownUntil||!!goUntil);$('messageTitle').textContent=title;$('messageText').textContent=description;$('overlay').classList.toggle('hidden',!show);syncDemoVisibility();}
@@ -439,7 +439,7 @@ $('saveTrial').onclick=()=>{
   a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
 
-function buttons(){const busy=playing||!!countdownUntil;$('contactMode').disabled=busy;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing||cameraStarting;$('handAnchor').disabled=modelReady||playing||cameraStarting;$('projectionExtension').disabled=modelReady||playing||cameraStarting;$('delegateMode').disabled=modelReady||playing||cameraStarting;$('cameraResolution').disabled=modelReady||playing||cameraStarting;$('engineMode').disabled=modelReady||playing||cameraStarting;$('lightMode').disabled=busy||cameraStarting;$('cameraStop').disabled=!modelReady||busy||cameraStarting;$('perfExport').disabled=!perfSamples.length;$('anchorExport').disabled=!anchorTrace.length;$('fsStopBtn').disabled=!busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing||cameraStarting;$('csvBtn').disabled=events.length===0;
+function buttons(){const busy=playing||startRequested||!!countdownUntil;$('contactMode').disabled=busy;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing||cameraStarting;$('handAnchor').disabled=modelReady||playing||cameraStarting;$('projectionExtension').disabled=modelReady||playing||cameraStarting;$('delegateMode').disabled=modelReady||playing||cameraStarting;$('cameraResolution').disabled=modelReady||playing||cameraStarting;$('engineMode').disabled=modelReady||playing||cameraStarting;$('lightMode').disabled=busy||cameraStarting;$('cameraStop').disabled=!modelReady||busy||cameraStarting;$('perfExport').disabled=!perfSamples.length;$('anchorExport').disabled=!anchorTrace.length;$('fsStopBtn').disabled=!busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing||cameraStarting;$('csvBtn').disabled=events.length===0;
   $('resultsBtn').disabled=!!busy||checking||cameraStarting;
   $('fsResultsBtn').hidden=!!busy||checking||cameraStarting||!events.length;
   $('cameraBtn').hidden=modelReady||cameraStarting;
@@ -449,11 +449,12 @@ function buttons(){const busy=playing||!!countdownUntil;$('contactMode').disable
   $('fsCalibrate').textContent=modelReady?'Recalibrate':'Calibrate';
   $('fsStartBtn').hidden=!modelReady||!!busy;
   $('fsStopBtn').hidden=!busy;
-  $('previewNote').hidden=!modelReady||!!busy;
-  $('stageHint').hidden=!!modelReady&&!busy;
+  $('previewNote').hidden=!modelReady||playing||!!countdownUntil;
+  $('stopBtn').textContent=$('fsStopBtn').textContent=startRequested||countdownUntil?'Cancel':'Stop';
+  $('stageHint').hidden=!!modelReady&&!playing;
   if(busy||!modelReady)previewMessage='';
   $('lightMode').disabled=modelReady||cameraStarting||!!busy;
-  $('startBtn').disabled=$('fsStartBtn').disabled=!!busy||!canStart(performance.now());
+  $('startBtn').disabled=$('fsStartBtn').disabled=!!busy||!canRequestStart();
   $('cameraStop').hidden=!modelReady&&!cameraStarting;
   $('startBtn').hidden=!modelReady||!!busy;
   $('stopBtn').hidden=!busy;
@@ -879,16 +880,19 @@ function draw(now){ctx.clearRect(0,0,W,H);
 const STARTUP_SETTLE_MS=800,STARTUP_STABLE_FRAMES=4;
 let trackingReady=false,startupCount=0,startupPrevious=null;
 const gate=createMarkerGate();
-let readyLayout=null,layoutKey='',layoutSince=null,previewMessage='',lostSince=null;
+let readyLayout=null,layoutKey='',layoutSince=null,previewMessage='';
 function clearStartup(){
   gate.reset();readyLayout=null;layoutKey='';layoutSince=null;previewMessage='';
-  lostSince=null;trackingReady=false;startupCount=0;startupPrevious=null;
+  startRequested=false;trackingReady=false;startupCount=0;startupPrevious=null;
 }
 function bodyKey(){
   return $('gameMode').value+'|'+$('difficulty').value;
 }
+function canRequestStart(){
+  return modelReady&&!checking&&!cameraStarting&&!!gate.profile;
+}
 function canStart(now){
-  return modelReady&&!checking&&!cameraStarting&&!!gate.profile&&gate.live(now)&&
+  return canRequestStart()&&gate.live(now)&&
     (!requiresFullBody($('gameMode').value)||(layoutKey===bodyKey()&&!!readyLayout&&fullBodyVisible(now)));
 }
 function preview(now){
@@ -909,19 +913,18 @@ function preview(now){
      perfSamples.some(s=>s.tracking_ready&&s.accepted_frames>0)&&($('lightMode').value!=='auto'||now-cameraReadyAt>=3200)){
     gate.lock(now,{scale,gamma:gammaCurrent});
   }
-  const start=canStart(now);
+  if(startRequested)return;
+  const start=canRequestStart();
   if($('startBtn').disabled===start)$('startBtn').disabled=$('fsStartBtn').disabled=!start;
-  const message=!gate.live(now)?'Show your shoulders and at least one hand.':
+  const message=start?'Ready! Select Start game.':!gate.live(now)?'Show your shoulders and at least one hand.':
     checking?'Checking tracking speed. Keep your hands visible.':
-    !gate.profile?'Hold still while the markers settle.':
-    !start?'Center yourself with your head, hands and feet in view.':
-    'Ready! Select Start game.';
+    'Hold still while the markers settle.';
   if(message!==previewMessage){
     previewMessage=message;
     $('previewNote').textContent=message;
     $('previewNote').classList.toggle('ready',start);
     $('previewNote').hidden=false;
-    $('startBtn').textContent=$('fsStartBtn').textContent=start?'Start game':gate.profile?'Waiting for markers':'Calibrating…';
+    $('startBtn').textContent=$('fsStartBtn').textContent=start?'Start game':'Calibrating…';
     status('');
   }
 }
@@ -1229,7 +1232,7 @@ async function loadTracker(g){
 }
 $('cameraStop').addEventListener('click',()=>stopCamera());
 $('recalibrate').onclick=()=>{
-  if(playing||countdownUntil||cameraStarting)return;
+  if(playing||startRequested||countdownUntil||cameraStarting)return;
   stopCamera(false);
   $('cameraBtn').click();
 };
@@ -1241,28 +1244,52 @@ $('perfExport').addEventListener('click',()=>{
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='reach-performance-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
 
+function waitForMarkers(){
+  overlay('','',false);
+  const note=$('previewNote');
+  note.hidden=false;
+  note.classList.toggle('ready',false);
+  note.textContent=requiresFullBody($('gameMode').value)
+    ?'Step back into full view. The countdown will start automatically.'
+    :'Show a hand to start the countdown.';
+  status('Waiting for markers…');
+}
 function advanceCountdown(now){
+  if(startRequested){
+    if(!canStart(now))return;
+    beginCountdown(now);
+  }
   if(countdownUntil){
-    if(!canStart(now)){
-      lostSince??=now;
-      if(now-lostSince>=350||now>=countdownUntil){
-        countdownUntil=0;lostSince=null;goUntil=0;overlay('','',false);
-        buttons();previewMessage='';preview(now);
-        status('Tracking lost. Wait for your markers, then press Start game.');
-      }
-      return;
-    }
-    lostSince=null;
     if(now<countdownUntil){const label=String(Math.ceil((countdownUntil-now)/1000));if(label!==lastCountdownLabel){lastCountdownLabel=label;overlay(label,requiresFullBody()?'Keep your full body in view.':'Get ready! Keep your hands in view.')}return}
     countdownUntil=0;started=now;ended=now+sessionDuration;nextSpawn=now+650;prevHands={};collisionPrevious=null;collisionCurrent=null;playing=true;roundNumber++;goUntil=now+600;overlay('GO!',activeMode==='switch'?'Read the rule!':activeMode==='memory'?'Watch the sequence!':activeMode==='shuffle'?'Shuffle left and right!':'Reach for green!');if(activeMode==='shuffle')activateShuffle(now,0);if(activeMode==='memory')memoryInit(now+600);if(activeMode==='switch')switchInit(now+600);status(activeMode==='switch'?'Follow the changing rules.':activeMode==='memory'?'Watch the sequence, then repeat it.':activeMode==='shuffle'?'Shuffle to the green target, then switch sides.':activeMode==='fullclassic'?'Hit green, avoid red, and maintain full-body positioning.':'Game running. Hit green quickly; avoid red.');buttons();updateStats(now);
   }else if(goUntil&&now>=goUntil){goUntil=0;overlay('','',false)}
 }
-$('startBtn').addEventListener('click',()=>{if(!canStart(performance.now())||playing||countdownUntil)return;lostSince=null;assisted=classicMode($('gameMode').value)&&$('contactMode').value==='adaptive';roundAnchor=handAnchor();roundExtension=projectionExtension();activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;switchGame=null;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};collisionPrevious=null;collisionCurrent=null;goUntil=0;if(requiresFullBody()){
+$('startBtn').addEventListener('click',()=>{
+  if(!canRequestStart()||playing||startRequested||countdownUntil)return;
+  startRequested=true;
+  buttons();
+  const now=performance.now();
+  if(!canStart(now))waitForMarkers();
+  advanceCountdown(now);
+});
+function beginCountdown(now){
+  startRequested=false;
+  assisted=classicMode($('gameMode').value)&&$('contactMode').value==='adaptive';roundAnchor=handAnchor();roundExtension=projectionExtension();activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;switchGame=null;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};collisionPrevious=null;collisionCurrent=null;goUntil=0;if(requiresFullBody()){
   shuffleLayout={...readyLayout,ys:readyLayout.ys?.slice()};
   shuffleSide=0;
 }
-countdownUntil=performance.now()+3000;lastCountdownLabel='';status('Get ready…');advanceCountdown(performance.now());updateStats();buttons()});
-$('stopBtn').addEventListener('click',()=>{if(countdownUntil){shuffleLayout=null;countdownUntil=0;goUntil=0;overlay('','',false);status('Countdown cancelled. Ready to play.');buttons();updateStats();return}goUntil=0;finish(performance.now(),true)});
+countdownUntil=now+3000;
+  lastCountdownLabel='';
+  status('Get ready…');
+  updateStats(now);
+  buttons();
+}
+$('stopBtn').addEventListener('click',()=>{
+  if(startRequested||countdownUntil){
+    startRequested=false;shuffleLayout=null;countdownUntil=0;goUntil=0;
+    overlay('','',false);buttons();preview(performance.now());updateStats();return;
+  }
+  goUntil=0;finish(performance.now(),true)});
 $('fsStartBtn').addEventListener('click',()=>$('startBtn').click());
 $('fsStopBtn').addEventListener('click',()=>$('stopBtn').click());
 $('fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement===$('stage'))await document.exitFullscreen();else await $('stage').requestFullscreen()}catch(e){status('Unable to enter full screen: '+e.message)}});
@@ -1321,7 +1348,7 @@ $('resultsBtn').onclick=$('fsResultsBtn').onclick=async()=>{
 $('backPlay').onclick=()=>{location.hash='play'};
 function route(){
   const showing=location.hash==='#results';
-  if(showing&&(playing||countdownUntil||cameraStarting||checking)){
+  if(showing&&(playing||startRequested||countdownUntil||cameraStarting||checking)){
     history.replaceState(null,'','#play');return;
   }
   if(modelReady&&stream&&showing===report.hidden){

@@ -25,9 +25,9 @@ Run the simulated camera lifecycle test with `node --test camera-trial.test.mjs`
 
 ## Camera and performance (v12.1)
 
-Camera settings and diagnostics are collapsed by default. Open Settings and expand Camera settings & diagnostics to change the model, processor, resolution, or enhancement. The camera shows markers during calibration. After at least 800 ms and four consistent pose samples, the game checks for one second of fresh hand observations. Auto test waits for that preview before comparing profiles. Full Classic and Lateral Shuffle also check body position before Start becomes available.
+Camera settings and diagnostics are collapsed by default. Open Settings and expand Camera settings & diagnostics to change the model, processor, resolution, or enhancement. The camera shows markers during calibration. After at least 800 ms and four consistent pose samples, the game checks for one second of fresh hand observations. Auto test waits for that preview before comparing profiles. Full Classic and Lateral Shuffle check body position before the countdown.
 
-Start game runs the countdown with the current tracker. A sustained dropout during countdown cancels the start. Bring your hand back in view and press Start again. The model, lighting correction and adaptive cursor size remain fixed across rounds. Recalibrate starts a fresh camera trial. Export any research traces you need before recalibrating.
+After calibration, press Start game once. If tracking is visible the three-second countdown starts immediately. Otherwise the game waits for a hand or the required full-body view. Cancel clears the request. Once running, the countdown continues through marker dropouts. The model, lighting correction and adaptive cursor size remain fixed across rounds. Recalibrate starts a fresh camera trial. Export any research traces you need before recalibrating.
 
 - **Tracking model:** Lite (fast) or Full (detail).
 - **Inference engine:** Worker preferred attempts a separate inference worker, with automatic main-thread fallback if worker initialization fails. Main thread provides a frame-driven comparison option.

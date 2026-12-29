@@ -17,7 +17,7 @@ navigator.mediaDevices={getUserMedia:async c=>{selected=c;return {active:true,ge
 const html=fs.readFileSync('index.html','utf8');
 const source=html.split('<script type="module">')[1].split('</script>')[0]+`
 export {pumpVideo,trackingFailure,deliveryMode,directCPU,reportSample,trial,checking,modelReady,advanceCountdown,finish};
-export {gate,preview,playing,countdownUntil,canStart,route};
+export {gate,preview,playing,startRequested,countdownUntil,canStart,route};
 export function stable(){
   trackingReady=true;
   const now=performance.now();
@@ -40,21 +40,48 @@ sample(.75);await tick();assert.equal(el.trackingMode.value,'standard');assert(e
 sample(.98);assert(!app.checking);app.preview(performance.now());assert(!el.startBtn.disabled);assert.equal(el.lightMode.value,'auto');
 const locked=app.gate.profile;
 assert(locked);
-el.startBtn.click();assert(app.countdownUntil);
+// Stepping forward to press Start must not disable the button.
 app.gate.lose();
+app.preview(performance.now());
+assert(!el.startBtn.disabled&&!el.fsStartBtn.disabled);
+el.startBtn.click();
+assert(app.startRequested);
 app.advanceCountdown(performance.now()+4000);
-assert(!app.playing);assert(!app.countdownUntil);
+assert(!app.playing&&!app.countdownUntil);
+el.stopBtn.click();
+assert(!app.startRequested);
+app.gate.observe(performance.now(),true);
+app.advanceCountdown(performance.now());
+assert(!app.countdownUntil);
+
+// One click while out of frame arms the start, with no time spent waiting
+// deducted from the countdown. A dropout cannot restart the countdown.
+app.gate.lose();
+el.startBtn.click();
+assert(app.startRequested);
+const seen=performance.now()+1500;
+app.gate.observe(seen,true);app.advanceCountdown(seen);
+assert(!app.startRequested);
+assert.equal(app.countdownUntil,seen+3000);
+assert.equal(el.messageTitle.textContent,'3');
+app.gate.lose();
+app.advanceCountdown(seen+1500);
+assert.equal(app.countdownUntil,seen+3000);
+assert.equal(el.messageTitle.textContent,'2');
+app.advanceCountdown(seen+3000);
+assert(app.playing);
+app.finish(seen+33000);
 assert.equal(app.gate.profile,locked);
-for(let i=0;i<2;i++){
- app.gate.lose();
- app.gate.observe(performance.now(),true);app.preview(performance.now());
- el.startBtn.click();assert(app.countdownUntil);
- const end=app.countdownUntil;
- app.gate.observe(end,true);app.advanceCountdown(end);
- assert(app.playing);
- app.finish(end+30000);
- assert.equal(app.gate.profile,locked);
-}
+
+// Pressing Start with a visible marker starts the next countdown immediately.
+app.gate.observe(performance.now(),true);app.preview(performance.now());
+el.startBtn.click();
+assert(app.countdownUntil&&!app.startRequested);
+const end=app.countdownUntil;
+app.advanceCountdown(end);
+assert(app.playing);
+app.finish(end+30000);
+assert.equal(app.gate.profile,locked);
 assert.equal(app.trial.rounds.length,2);
 assert.equal(app.trial.profiles.length,2);
 location.hash='#results';app.route();
