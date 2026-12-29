@@ -1179,7 +1179,21 @@ $('fsStartBtn').addEventListener('click',()=>$('startBtn').click());
 $('fsStopBtn').addEventListener('click',()=>$('stopBtn').click());
 $('fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement===$('stage'))await document.exitFullscreen();else await $('stage').requestFullscreen()}catch(e){status('Unable to enter full screen: '+e.message)}});
 document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===$('stage');$('fullscreenBtn').textContent=active?'⛶ Exit Full Screen':'⛶ Full Screen';$('fullscreenBtn').setAttribute('aria-label',active?'Exit full screen':'Enter full screen')});
-$('csvBtn').addEventListener('click',()=>{if(!events.length)return;const headers=['contact_mode','green_radius_px','red_radius_px','cursor_radius_px','frame_age_ms','assisted_only','hand_anchor','projection_extension','game_mode','difficulty','duration_s','event','active_at_spawn','target_id','target_color','outcome','hand','reaction_ms','points_delta','base_points','form_penalty','form_reason','body_scale_ratio','torso_lean_deg','full_pose_fraction','score_after','target_x','target_y','elapsed_ms','memory_round','sequence_length','sequence_step','expected_dot','selected_dot','contact_ms','sequence_complete','sequence_bonus','switch_rule','rule_complexity','rule_number','board_number','ms_since_rule','target_shape','correct_selection','least_common_color','switch_streak','board_colors'];const csv=[headers.join(','),...events.map(e=>headers.map(k=>k==='contact_mode'?(assisted?'adaptive':'fixed'):k==='hand_anchor'?roundAnchor:k==='projection_extension'?roundExtension:e[k]??'').join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='reach-session-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('csvBtn').addEventListener('click',()=>{
+  if(!events.length)return;
+  const headers=['contact_mode','green_radius_px','red_radius_px','cursor_radius_px','frame_age_ms','assisted_only','hand_anchor','projection_extension','game_mode','difficulty','duration_s','event','active_at_spawn','target_id','target_color','outcome','hand','reaction_ms','points_delta','base_points','form_penalty','form_reason','body_scale_ratio','torso_lean_deg','full_pose_fraction','score_after','target_x','target_y','elapsed_ms','memory_round','sequence_length','sequence_step','expected_dot','selected_dot','contact_ms','sequence_complete','sequence_bonus','switch_rule','rule_complexity','rule_number','board_number','ms_since_rule','target_shape','correct_selection','least_common_color','switch_streak','board_colors','round','screen_width','screen_height'];
+  const metadata={contact_mode:assisted?'adaptive':'fixed',hand_anchor:roundAnchor,
+    projection_extension:roundExtension,round:roundNumber,screen_width:W,screen_height:H};
+  const cell=value=>{
+    const text=String(value??'');
+    return /[",\r\n]/.test(text)?'"'+text.replaceAll('"','""')+'"':text;
+  };
+  const csv=[headers.join(','),...events.map(event=>{
+    const row={...event,...metadata};
+    return headers.map(key=>cell(row[key])).join(',');
+  })].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='reach-session-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+});
 $('exportRecords').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='reach-personal-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)});
 $('importRecords').addEventListener('click',()=>$('recordsFile').click());
 $('recordsFile').addEventListener('change',async()=>{const file=$('recordsFile').files[0];if(!file)return;try{if(file.size>1000000)throw Error('File too large');const data=JSON.parse(await file.text());if(data.version!==1)throw Error('Unsupported record version');const imported=cleanRecords(data.records);for(const [k,v] of Object.entries(imported))records[k]=mergeRecord(records[k],v);persistRecords();renderRecords();$('recordStatus').textContent=storageOK?'Records merged successfully.':'Records merged in memory only. Export JSON to save.';}catch(e){$('recordStatus').textContent='Import failed: '+e.message}finally{$('recordsFile').value=''}});
