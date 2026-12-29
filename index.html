@@ -64,7 +64,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 .perf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.perf-grid>div{background:#101b2d;border-radius:8px;padding:8px}.perf-grid small{display:block;font-size:11px;color:#aabbd1}.perf-grid strong{display:block;font-size:15px;color:#65f2b6;margin-top:3px;font-variant-numeric:tabular-nums}.perf-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.perf-actions button{font-size:12px;padding:7px 10px}.perf-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
 .camera-settings{margin-top:14px;border-top:1px solid #30435b;padding-top:12px}.camera-settings summary{cursor:pointer;font-size:14px;font-weight:750;color:#dbe8f8;padding:3px 0;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.camera-settings summary::-webkit-details-marker{display:none}.camera-settings summary::after{content:"";width:7px;height:7px;border-right:2px solid #aabbd1;border-bottom:2px solid #aabbd1;transform:rotate(45deg);margin-right:5px}.camera-settings[open] summary::after{transform:rotate(225deg)}.camera-settings summary:focus-visible{outline:2px solid #65f2b6;outline-offset:4px}.camera-settings .game-setup{border:0;margin-top:9px;padding-top:0}.camera-settings .setup-fields label{min-width:0}
 </style>
-<link rel="stylesheet" href="./play.css?v=cal1">
+<link rel="stylesheet" href="./play.css?v=dashboard1">
 </head>
 <body>
 <main>
@@ -160,12 +160,13 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div id="emptyRounds" class="panel">Play a round to see your targets and reaction times here.</div>
 <div id="reportCard" hidden><div class="chart-card"><div id="roundTools" hidden>
 <label>View <select id="roundView"></select></label>
+<label>Chart title<input id="chartTitle" maxlength="62" autocomplete="off"></label>
 <label>Zones <select id="roundGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option><option value="6">6 × 4</option></select></label>
 <button id="roundSave" type="button">Save SVG</button>
 </div>
 <div id="roundPlot"></div><p id="roundDetail" role="status"></p>
 </div>
-<aside><div id="roundStats"></div><p id="roundSummary"></p><button id="roundCSV">Download CSV</button></aside></div>
+<aside><div id="roundStats"></div><div id="insights"></div><p id="roundSummary"></p><button id="roundCSV">Download CSV</button></aside></div>
 <section class="panel records-panel"><div class="board-head"><h2>High scores</h2><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div>
 <p>Personal bests on this browser, grouped by game and tracking settings. Only completed rounds count.</p>
 <div id="recordTable"></div><p id="recordStatus" role="status">Export JSON to back up your high scores.</p></section>
@@ -1319,18 +1320,18 @@ async function viewRound(){
   const choice=['switch','memory'].includes(item.mode);
   const stats=$('roundStats');
   stats.replaceChildren();
-  for(const [label,value] of [['Score',item.score],[choice?'Correct':'Hits',item.hits],[choice?'Wrong':'Red hits',item.redHits],...(!choice?[['Misses',item.misses]]:[])]){
+  for(const [label,value] of [['Score',item.score],[choice?'Correct':'Hits',item.hits],[choice?'Wrong':'Red hits',item.redHits],...(!choice&&item.mode!=='shuffle'?[['Misses',item.misses]]:[])]){
     const block=document.createElement('div'),name=document.createElement('small'),number=document.createElement('strong');
     name.textContent=label;number.textContent=value.toLocaleString();block.append(name,number);stats.append(block);
   }
   $('roundSummary').textContent='';
   $('roundCSV').disabled=!rows.length;
   $('roundCSV').onclick=()=>downloadRound(item);
-  if(!item.hits&&!item.misses){$('roundDetail').textContent='No hits or missed green targets to map in this round.';return}
+  if(!rows.length){$('roundDetail').textContent='No events were recorded in this round.';return}
   $('roundDetail').textContent='Loading charts…';
   try{
-    const {showResults}=await import('./results.mjs');
-    if(report.session===rows)await showResults(report,rows);
+    const {showResults}=await import('./results.mjs?v=dashboard1');
+    if(report.session===rows)await showResults(report,rows,{mode:item.mode});
   }catch{
     if(report.session===rows)$('roundDetail').textContent='Chart unavailable. Download the CSV to keep your data.';
   }
