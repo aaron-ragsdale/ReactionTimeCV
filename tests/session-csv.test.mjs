@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 // Exercise the same click handler used by Download CSV without starting the camera.
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const start=html.indexOf("$('csvBtn').addEventListener");
-const handler=html.slice(start,html.indexOf("\n});",start)+4);
+const handler=html.slice(start,html.indexOf("\n}",html.indexOf("function downloadRound",start))+2);
 async function download(events){
   let click,blob,downloaded;
   const link={click(){downloaded=this.download}};

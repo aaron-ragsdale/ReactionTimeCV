@@ -1,8 +1,8 @@
 # Target contact
 
-Choose Adaptive gameplay or Fixed assessment in Game setup. Classic, Full Classic, Green only and Single target use this setting. Shuffle, Memory and Switch retain their existing rules.
+Choose Adaptive gameplay or Fixed assessment under Settings. Classic, Full Classic, Green only and Single target use this setting. Shuffle, Memory and Switch retain their existing rules.
 
-The adaptive cursor shows the green contact radius. The red penalty area is smaller and requires observed contact. Adaptive rounds never update personal records. Fixed assessment uses the original contact rules. Keep camera, model, hand anchor and difficulty consistent across assessment sessions.
+The adaptive cursor shows the green contact radius. The red penalty area is smaller and requires observed contact. Completed adaptive rounds have separate high scores for each hand anchor. Original fixed fingertip records keep their existing keys. Fixed assessment uses the original contact rules. Keep camera, model, hand anchor and difficulty consistent across assessment sessions.
 
 For an on-device comparison, choose Auto test once and hold both hands steady at shoulder height. Use the same camera session for two 30-second Classic rounds, one per contact setting. Record intentional reaches, missed touches, accidental hits and false penalties separately. Download each event CSV before the next round. Save the trial JSON and anchor trace before restarting the camera.
 

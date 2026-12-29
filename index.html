@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>REACH! v12.1 | Full Body Pose Reaction Game</title>
+<title>REACH! | Reaction game</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f7fafc;background:#0b1220}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -30%,#1e3860,#0b1220 70%)}main{max-width:1160px;margin:0 auto;padding:22px}
@@ -63,24 +63,29 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 /* Camera performance controls */
 .perf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.perf-grid>div{background:#101b2d;border-radius:8px;padding:8px}.perf-grid small{display:block;font-size:11px;color:#aabbd1}.perf-grid strong{display:block;font-size:15px;color:#65f2b6;margin-top:3px;font-variant-numeric:tabular-nums}.perf-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.perf-actions button{font-size:12px;padding:7px 10px}.perf-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
 .camera-settings{margin-top:14px;border-top:1px solid #30435b;padding-top:12px}.camera-settings summary{cursor:pointer;font-size:14px;font-weight:750;color:#dbe8f8;padding:3px 0;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.camera-settings summary::-webkit-details-marker{display:none}.camera-settings summary::after{content:"";width:7px;height:7px;border-right:2px solid #aabbd1;border-bottom:2px solid #aabbd1;transform:rotate(45deg);margin-right:5px}.camera-settings[open] summary::after{transform:rotate(225deg)}.camera-settings summary:focus-visible{outline:2px solid #65f2b6;outline-offset:4px}.camera-settings .game-setup{border:0;margin-top:9px;padding-top:0}.camera-settings .setup-fields label{min-width:0}
-#roundDialog{width:min(94vw,850px);max-width:96vw;max-height:92dvh;overflow:auto;padding:16px;border:none;border-radius:20px;color:#252049;background:#fff;box-shadow:0 15px 55px #03062566}
-#roundDialog::backdrop{background:#050c21b8}
-#roundDialog header,#roundTools:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-#roundDialog header{justify-content:space-between}
-#roundDialog h2{font-size:21px;margin:0;color:#302360}
-#roundDialog p{color:#464664;font-size:14px;margin:8px 0}
-#roundDialog select{color:#272347;background:#f4f2ff;border:1px solid #d2cced;padding:8px;max-width:100%}
-#roundDialog label{color:#514a7a;font-size:13px}
-#roundDialog button,#resultsBtn:not(:disabled),#fsResultsBtn:not(:disabled){background:#5940c8;color:white;padding:10px 14px}
-#roundDialog [hidden]{display:none}
-#roundPlot svg{display:block;width:100%;max-height:61dvh;margin:auto}
-#roundDetail{padding:9px 12px;background:#f0efff;border-radius:10px}
 </style>
+<link rel="stylesheet" href="./play.css">
 </head>
 <body>
 <main>
-<header><div><h1>REACH<span>!</span></h1><p>A camera-powered reaction challenge</p></div><div class="pill">ON-DEVICE BODY TRACKING</div></header>
-<div class="stats"><div class="stat"><label>Time left</label><strong id="time">30.0</strong></div><div class="stat"><label>Score</label><strong id="score">0</strong></div><div class="stat"><label>Green hits</label><strong id="hits">0</strong></div><div class="stat"><label>Red hits</label><strong id="redHits">0</strong></div><div class="stat"><label>Misses</label><strong id="misses">0</strong></div><div class="stat"><label>Avg reaction</label><strong id="avg">—</strong></div></div>
+<header>
+<div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#65f2b6" stroke-width="4" stroke-dasharray="76 12 14 12" transform="rotate(-20 22 22)"/><circle cx="22" cy="22" r="10" fill="#65f2b6"/></svg><h1>REACH<span>!</span></h1></div>
+<nav><button id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="Game settings"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>Settings</span></button>
+<button id="resultsBtn"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v6m-5 0h10"/></svg>See results</button>
+<button id="backPlay" class="primary" hidden>← Back to game</button></nav></header>
+<section id="playPage">
+<section class="panel" id="settings" hidden>
+<div class="board-head"><h3>Settings</h3><button id="closeSettings">Done</button></div>
+<div class="panel" style="margin-top:12px">
+<div class="setup-fields">
+<label>Setup<select id="setupMode"><option value="manual">Manual</option><option value="fixed">Fixed baseline</option><option value="auto">Auto test</option></select></label>
+<label>Test label<select id="hardware"><option value="unlabeled">Unlabeled</option><option value="builtin">Laptop · built-in</option><option value="external">Laptop · external</option><option value="ipad">iPad</option></select></label>
+<label style="min-width:0">Camera<select style="max-width:100%" id="inputCamera"><option value="">Default / front</option></select></label>
+</div><p id="setupStatus" role="status">Tracking settings save automatically in this browser.</p><button type="button" id="resetSetup">Reset tracking settings</button><p id="trialNote" role="status"></p></div>
+<div class="setup-fields" id="contactPanel"><label style="grid-column:1/-1">Target contact<select id="contactMode"><option value="adaptive">Adaptive gameplay</option><option value="fixed">Fixed assessment</option></select></label><small style="grid-column:1/-1;color:#b8c7da" id="contactNote"></small></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p>
+<div class="controls"><button id="saveTrial" disabled>Export test</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
+<h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use the selected hand anchor below.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Hand anchor<select id="handAnchor"><option value="fingers">Fingertip average (original)</option><option value="guardedTips" selected>Guarded fingertips (default)</option><option value="wrist">Wrist only (control)</option><option value="wristEuro">Wrist + One Euro</option><option value="wristKalman">Wrist + Kalman</option><option value="wristHybrid">Wrist + hybrid (prediction display only)</option><option value="projected">Simulated hand · raw</option><option value="projectedGuarded">Simulated hand · anatomy guard</option><option value="projectedEuro">Simulated hand · guarded + One Euro</option></select></label><label>Simulated hand extension<input type="number" id="projectionExtension" min="0" max="1" step=".05" value=".35"></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default; requested)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="240">240p</option><option value="360" selected>360p (640 × 360)</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive · light + tracking trial</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred (benchmark)</option><option value="main">Main thread (comparison)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Render callbacks / pose FPS</small><strong id="actualFPS">—</strong></div><div><small>p95 inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable the camera to measure live performance. Frame age is browser delivery to result, not physical motion-to-display latency. GPU is a requested delegate.</p><p><label><input type="checkbox" id="anchorOverlay"> Compare anchors (orange wrist, pink original, green simulated hand)</label> Each contact setting and hand anchor has separate high scores. Hollow cursors are predicted only and cannot score. <a href="https://aaron-ragsdale.github.io/CVModelLab/projection.html" target="_blank" rel="noopener">Hand anchor benchmark ↗</a></p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button><button id="anchorExport" disabled>Export anchor trace</button></div><p>Anchor trace contains local landmark coordinates, visibility masks and timestamps, not images. Export before restarting camera.</p></div></details></section>
+<div class="play-grid"><div class="play-area"><div class="stats"><div class="stat"><label>Time left</label><strong id="time">30.0</strong></div><div class="stat"><label>Score</label><strong id="score">0</strong></div><div class="stat"><label>Green hits</label><strong id="hits">0</strong></div><div class="stat"><label>Red hits</label><strong id="redHits">0</strong></div><div class="stat"><label>Misses</label><strong id="misses">0</strong></div><div class="stat"><label>Avg reaction</label><strong id="avg">—</strong></div></div>
 <div class="stage" id="stage"><video id="video" autoplay playsinline muted webkit-playsinline></video><canvas id="canvas" width="960" height="540" aria-label="Live camera and reaction targets"></canvas><div class="overlay" id="overlay"><div class="message"><div class="demo scene-demo" id="playDemo" aria-label="Stand back, face the camera and reach for green targets without touching the screen. Avoid red."><svg viewBox="0 0 380 265" aria-hidden="true">
 <path d="M12 181L207 91L369 157L179 251Z" fill="#18283b" stroke="#30445c"/>
 <path d="M51 163L217 232M91 145L256 213M130 127L295 194M169 109L334 175M52 198L247 107M93 216L288 124M136 234L330 141" stroke="#30445c" stroke-width=".7"/>
@@ -143,26 +148,28 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 </svg><div class="scene-legend"><span>Shuffle left ↔ right</span><span><i style="background:#49efa5"></i>Hit green</span></div></div><div class="demo shuffle-demo" id="memoryDemo" hidden aria-label="Watch the pattern, then reach for each dot in the same order."><svg viewBox="0 0 300 155" aria-hidden="true"><path d="M45 30L150 78L255 125L45 125" fill="none" stroke="#65f2b6" stroke-width="3" stroke-dasharray="8 5"/><circle cx="45" cy="30" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="45" y="35" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">1</text><circle cx="150" cy="30" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="255" cy="30" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="45" cy="78" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="150" cy="78" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="150" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">2</text><circle cx="255" cy="78" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="45" cy="125" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="45" y="130" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">4</text><circle cx="150" cy="125" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="255" cy="125" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="255" y="130" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">3</text></svg><div class="scene-legend">Watch · remember · repeat</div></div><div class="demo shuffle-demo" id="switchDemo" hidden aria-label="Read the current rule and reach for the matching shapes."><svg viewBox="0 0 300 150" aria-hidden="true"><rect x="65" y="4" width="170" height="29" rx="8" fill="#293e55"/><text x="150" y="23" fill="#fff" text-anchor="middle" font-size="12" font-weight="bold">LEAST COMMON COLOR</text><circle cx="45" cy="75" r="19" fill="#60a5fa"/><path d="M255 54L277 92H233Z" fill="#60a5fa"/><rect x="26" y="111" width="38" height="34" rx="4" fill="#60a5fa"/><circle cx="255" cy="128" r="18" fill="#fbbf24"/><circle cx="255" cy="128" r="25" fill="none" stroke="#65f2b6" stroke-width="2" stroke-dasharray="5 4"/><path d="M135 75L147 86L172 60" stroke="#65f2b6" stroke-width="5" stroke-linecap="round" fill="none"/></svg><div class="scene-legend">Read · react · switch</div></div><h2 id="messageTitle">Ready to reach?</h2><p id="messageText">Enable your camera, stand back and reach for the targets without touching the screen.</p></div></div><div class="stage-hint" id="stageHint">Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span></div>
 <button class="fullscreen-toggle" id="fullscreenBtn" type="button" aria-label="Enter full screen">⛶ Full Screen</button>
 <div class="fullscreen-hud" aria-live="off"><div class="hud-stat"><span>Time</span><strong id="fsTime">30.0</strong></div><div class="hud-stat"><span>Score</span><strong id="fsScore">0</strong></div><div class="hud-stat"><span>Green</span><strong id="fsHits">0</strong></div><div class="hud-stat"><span>Red</span><strong id="fsRedHits">0</strong></div><div class="hud-stat"><span>Misses</span><strong id="fsMisses">0</strong></div></div>
-<dialog id="roundDialog" aria-labelledby="roundTitle">
-<header><h2 id="roundTitle">Your round</h2><button id="roundClose" type="button">Close</button></header>
-<p id="roundSummary"></p>
-<div id="roundTools" hidden>
+<div class="fullscreen-actions"><button type="button" id="fsResultsBtn" hidden>See results</button><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
+</div>
+<aside class="panel play-options"><h2>Choose your game</h2><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="playInstructions"></p>
+<div class="actions"><button id="cameraBtn">Enable camera</button><button id="cameraStop" disabled>Stop camera</button><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button></div><div class="status" id="status" role="status"></div></aside></div>
+<p class="privacy">Camera images stay on this device. Tracking runs in your browser.</p>
+</section>
+<section id="report" class="report" hidden>
+<h2 id="reportTitle" tabindex="-1">Your results</h2>
+<div class="board-head"><label>Recent rounds<select id="roundPicker"></select></label><small>Charts stay here for up to 10 rounds, until you reload or close this tab.</small></div>
+<div id="emptyRounds" class="panel">Play a round to see your targets and reaction times here.</div>
+<div id="reportCard" hidden><div class="chart-card"><div id="roundTools" hidden>
 <label>View <select id="roundView"></select></label>
 <label>Zones <select id="roundGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option><option value="6">6 × 4</option></select></label>
 <button id="roundSave" type="button">Save SVG</button>
 </div>
 <div id="roundPlot"></div><p id="roundDetail" role="status"></p>
-</dialog>
-<div class="fullscreen-actions"><button type="button" id="fsResultsBtn" hidden>View results</button><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
-<div class="panel" style="margin-top:12px">
-<div class="setup-fields">
-<label>Setup<select id="setupMode"><option value="manual">Manual</option><option value="fixed">Fixed baseline</option><option value="auto">Auto test</option></select></label>
-<label>Test label<select id="hardware"><option value="unlabeled">Unlabeled</option><option value="builtin">Laptop · built-in</option><option value="external">Laptop · external</option><option value="ipad">iPad</option></select></label>
-<label style="min-width:0">Camera<select style="max-width:100%" id="inputCamera"><option value="">Default / front</option></select></label>
-</div><p id="setupStatus" role="status">Tracking settings save automatically in this browser.</p><button type="button" id="resetSetup">Reset tracking settings</button><p id="trialNote" role="status"></p></div>
-<div class="controls"><button id="cameraBtn">Enable camera</button><button id="cameraStop" disabled>Stop camera</button><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button><button id="saveTrial" disabled>Export test</button><button type="button" id="resultsBtn" hidden>View results</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
-<div class="info"><div class="panel"><h3>How to play</h3><p id="playInstructions">Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.</p><div class="game-setup"><h3>Game setup</h3><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><div class="setup-fields" id="contactPanel"><label style="grid-column:1/-1">Target contact<select id="contactMode"><option value="adaptive">Adaptive gameplay</option><option value="fixed">Fixed assessment</option></select></label><small style="grid-column:1/-1;color:#b8c7da" id="contactNote"></small></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p></div></div><div class="panel"><h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use the selected hand anchor below.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Hand anchor<select id="handAnchor"><option value="fingers">Fingertip average (original)</option><option value="guardedTips" selected>Guarded fingertips (default)</option><option value="wrist">Wrist only (control)</option><option value="wristEuro">Wrist + One Euro</option><option value="wristKalman">Wrist + Kalman</option><option value="wristHybrid">Wrist + hybrid (prediction display only)</option><option value="projected">Simulated hand · raw</option><option value="projectedGuarded">Simulated hand · anatomy guard</option><option value="projectedEuro">Simulated hand · guarded + One Euro</option></select></label><label>Simulated hand extension<input type="number" id="projectionExtension" min="0" max="1" step=".05" value=".35"></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default; requested)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="240">240p</option><option value="360">360p (640 × 360)</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive · light + tracking trial</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred (benchmark)</option><option value="main">Main thread (comparison)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Render callbacks / pose FPS</small><strong id="actualFPS">—</strong></div><div><small>p95 inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable the camera to measure live performance. Frame age is browser delivery to result, not physical motion-to-display latency. GPU is a requested delegate.</p><p><label><input type="checkbox" id="anchorOverlay"> Compare anchors (orange wrist, pink original, green simulated hand)</label> Personal records require Fixed assessment and the original fingertip average. Hollow cursors are predicted only and cannot score. <a href="https://aaron-ragsdale.github.io/CVModelLab/projection.html" target="_blank" rel="noopener">Hand anchor benchmark ↗</a></p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button><button id="anchorExport" disabled>Export anchor trace</button></div><p>Anchor trace contains local landmark coordinates, visibility masks and timestamps, not images. Export before restarting camera.</p></div></details><div class="status" id="status" role="status" aria-live="polite"></div></div></div>
-<section class="panel records-panel"><div class="records-heading"><h3>Personal records</h3><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div><p id="recordSelection"></p><div class="record-grid"><div><small>Highest score</small><strong id="recordScore">—</strong></div><div><small>Most hits</small><strong id="recordHits">—</strong></div><div><small>Best avg. time</small><strong id="recordTime">—</strong></div><div><small id="recordExtraLabel">Sessions</small><strong id="recordExtra">—</strong></div></div><p id="recordStatus" role="status">Records stay in this browser. Export JSON to back them up.</p><details><summary>All personal records</summary><div id="recordTable"></div></details></section><p class="privacy">Privacy: pose inference runs locally in your browser. No camera frames are uploaded by this app. On first load, your browser downloads the MediaPipe JavaScript/WASM and model from public hosting; no account or paid API is needed.</p>
+</div>
+<aside><div id="roundStats"></div><p id="roundSummary"></p><button id="roundCSV">Download CSV</button></aside></div>
+<section class="panel records-panel"><div class="board-head"><h2>High scores</h2><div class="records-actions"><button id="exportRecords" type="button">Export JSON</button><button id="importRecords" type="button">Import JSON</button><input id="recordsFile" type="file" accept=".json,application/json" hidden></div></div>
+<p>Personal bests on this browser, grouped by game and tracking settings. Only completed rounds count.</p>
+<div id="recordTable"></div><p id="recordStatus" role="status">Export JSON to back up your high scores.</p></section>
+</section>
 </main>
 <script type="module">
 import {tolerance,contactGeometry,eligible,evaluate,preferCandidate} from './sdk/interaction.mjs?v=14c9946';
@@ -192,13 +199,13 @@ let activeMode='classic',activeDifficulty='normal',shuffleSetup=false,shuffleSta
 const RECORD_KEY='reach.personalRecords.v1';
 const MODE_NAMES={switch:'Switch',classic:'Classic',fullclassic:'Full Classic',green:'Green only',single:'Single target',shuffle:'Lateral Shuffle',memory:'Memory Sequence'};
 let records={};let storageOK=true;
-function cleanRecords(input){if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid records');const out={};for(const [key,v] of Object.entries(input)){const [mode,level,duration,...rest]=key.split('|');if(rest.length||!Object.hasOwn(MODE_NAMES,mode)||!['easy','normal','hard'].includes(level)||!['30','60','90','120'].includes(duration)||!v||typeof v!=='object')continue;const num=(x,max=1e9)=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=max?x:0;out[key]={highestScore:num(v.highestScore),mostHits:num(v.mostHits),bestAvgMs:v.bestAvgMs===null?null:(num(v.bestAvgMs,120000)||null),longestSequence:num(v.longestSequence,1000),sessions:num(v.sessions),updated:typeof v.updated==='string'?v.updated.slice(0,40):''};}return out;}
+function cleanRecords(input){if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid records');const out={};for(const [key,v] of Object.entries(input)){const [mode,level,duration,...rest]=key.split('|');if((rest.length&&!(rest.length===2&&['adaptive','fixed'].includes(rest[0])&&ANCHORS.includes(rest[1])))||!Object.hasOwn(MODE_NAMES,mode)||!['easy','normal','hard'].includes(level)||!['30','60','90','120'].includes(duration)||!v||typeof v!=='object')continue;const num=(x,max=1e9)=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=max?x:0;out[key]={highestScore:num(v.highestScore),mostHits:num(v.mostHits),bestAvgMs:v.bestAvgMs===null?null:(num(v.bestAvgMs,120000)||null),longestSequence:num(v.longestSequence,1000),sessions:num(v.sessions),updated:typeof v.updated==='string'?v.updated.slice(0,40):''};}return out;}
 try{records=cleanRecords(JSON.parse(localStorage.getItem(RECORD_KEY)||'{}'))}catch(e){storageOK=false}
 function persistRecords(){try{localStorage.setItem(RECORD_KEY,JSON.stringify(records));storageOK=true}catch(e){storageOK=false}$('recordStatus').textContent=storageOK?'Records saved in this browser. Export JSON to back them up.':'Browser storage unavailable. Export JSON to preserve records.';}
 function mergeRecord(a,b){if(!a)return {...b};const times=[a.bestAvgMs,b.bestAvgMs].filter(v=>v!==null&&v>0);return {highestScore:Math.max(a.highestScore,b.highestScore),mostHits:Math.max(a.mostHits,b.mostHits),bestAvgMs:times.length?Math.min(...times):null,longestSequence:Math.max(a.longestSequence,b.longestSequence),sessions:Math.max(a.sessions,b.sessions),updated:[a.updated,b.updated].sort().pop()};}
-function saveRecord(){const key=[activeMode,activeDifficulty,sessionDuration/1000].join('|');const times=events.filter(e=>e.outcome==='hit_green').map(e=>Number(e.reaction_ms)).filter(Number.isFinite);const old=records[key];const v={highestScore:score,mostHits:hits,bestAvgMs:times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):null,longestSequence:activeMode==='memory'?memoryLongest:0,sessions:(old?.sessions||0)+1,updated:new Date().toISOString()};records[key]=mergeRecord(old,v);persistRecords();renderRecords();return !old||score>old.highestScore;}
-function renderRecords(){const mode=$('gameMode').value,level=$('difficulty').value,duration=$('duration').value,key=[mode,level,duration].join('|'),v=records[key];$('recordSelection').textContent=MODE_NAMES[mode]+' · '+level[0].toUpperCase()+level.slice(1)+' · '+duration+' s'+(v?' · '+v.sessions+' completed sessions':' · No completed sessions yet');$('recordScore').textContent=v?v.highestScore.toLocaleString():'—';$('recordHits').textContent=v?v.mostHits:'—';$('recordTime').textContent=v?.bestAvgMs!=null?v.bestAvgMs+' ms':'—';$('recordExtraLabel').textContent=mode==='memory'?'Longest sequence':'Sessions';$('recordExtra').textContent=v?(mode==='memory'?v.longestSequence:v.sessions):'—';
-const root=$('recordTable');root.replaceChildren();const entries=Object.entries(records).sort(([a],[b])=>a.localeCompare(b));if(!entries.length){root.textContent='No records yet.';return}const wrap=document.createElement('div');wrap.className='record-table-wrap';const table=document.createElement('table');const head=table.createTHead().insertRow();for(const label of ['Mode','Difficulty','Duration','Score','Hits','Avg. time','Longest','Sessions']){const th=document.createElement('th');th.textContent=label;head.append(th)}const body=table.createTBody();for(const [k,v] of entries){const [mode,level,dur]=k.split('|');const row=body.insertRow();for(const value of [MODE_NAMES[mode],level,dur+' s',v.highestScore.toLocaleString(),v.mostHits,v.bestAvgMs===null?'—':v.bestAvgMs+' ms',mode==='memory'?v.longestSequence:'—',v.sessions])row.insertCell().textContent=value;}wrap.append(table);root.append(wrap);}
+function saveRecord(){const key=[activeMode,activeDifficulty,sessionDuration/1000,...(!assisted&&roundAnchor==='fingers'?[]:[assisted?'adaptive':'fixed',roundAnchor])].join('|');const times=events.filter(e=>e.outcome==='hit_green').map(e=>Number(e.reaction_ms)).filter(Number.isFinite);const old=records[key];const v={highestScore:score,mostHits:hits,bestAvgMs:times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):null,longestSequence:activeMode==='memory'?memoryLongest:0,sessions:(old?.sessions||0)+1,updated:new Date().toISOString()};records[key]=mergeRecord(old,v);persistRecords();renderRecords();return !old||score>old.highestScore;}
+function renderRecords(){
+const root=$('recordTable');root.replaceChildren();const entries=Object.entries(records).sort(([,a],[,b])=>b.highestScore-a.highestScore);if(!entries.length){root.textContent='No records yet.';return}const wrap=document.createElement('div');wrap.className='record-table-wrap';const table=document.createElement('table');const head=table.createTHead().insertRow();for(const label of ['Mode','Difficulty','Duration','Tracking','Best score','Most hits','Best avg.','Longest','Sessions']){const th=document.createElement('th');th.textContent=label;head.append(th)}const body=table.createTBody();for(const [k,v] of entries){const [mode,level,dur,contact='fixed',anchor='fingers']=k.split('|');const tracking=contact+' · '+($('handAnchor').querySelector('option[value="'+anchor+'"]')?.textContent.split(' (')[0]||anchor);const row=body.insertRow();for(const value of [MODE_NAMES[mode],level,dur+' s',tracking,v.highestScore.toLocaleString(),v.mostHits,v.bestAvgMs===null?'—':v.bestAvgMs+' ms',mode==='memory'?v.longestSequence:'—',v.sessions])row.insertCell().textContent=value;}wrap.append(table);root.append(wrap);}
 function updateSetup(){contactUI();const mode=$('gameMode').value,level=$('difficulty').value,m=MODES[mode],d=DIFFICULTIES[level];const shuffle=mode==='shuffle',fullClassic=mode==='fullclassic',memoryMode=mode==='memory',switchMode=mode==='switch';
 $('setupDescription').textContent=switchMode?({easy:'3 spaced targets · simple rules.',normal:'4 spaced targets · combined rules.',hard:'6 spread-out targets · rapid rules and repositioning.'}[level]):memoryMode?({easy:'6 dots · slower preview · longer trail.',normal:'9 dots · fading trail.',hard:'12 dots · faster preview · shorter trail.'}[level]):shuffle?({easy:'Closer targets · fixed height.',normal:'Wider targets · fixed height.',hard:'Wider targets · changing heights.'}[level]):m.label+' '+d.label+'.';
 $('playInstructions').textContent=switchMode?'Read the current rule and reach for a matching target. Rules change throughout the game.':memoryMode?'Watch the sequence, then hold your hand briefly over each dot in the same order.':shuffle?'Keep your full body in view. Shuffle left and right to hit green targets. Stay back for full points.':fullClassic?'Keep your entire body in view. Hit green targets, avoid red, and stay back and upright for full points.':'Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.';
@@ -216,8 +223,8 @@ function contactUI(){
  const adaptive=$('contactMode').value==='adaptive';
  const g=contactGeometry(adaptive,scale);
  $('contactNote').textContent=adaptive?
-   'Green reach expands as tracking slows. Red needs a closer touch. Personal records off. Current radius '+g.green_radius_px+' px.':
-   'Fixed contact sizes. Personal records require the original fingertip average.';
+   'Green reach expands as tracking slows. Red needs a closer touch. Current radius '+g.green_radius_px+' px.':
+   'Fixed contact sizes. High scores are separate for each tracking setup.';
 }
 function currentGeometry(){
  return contactGeometry(playing?assisted:classicMode($('gameMode').value)&&$('contactMode').value==='adaptive',scale);
@@ -434,7 +441,14 @@ $('saveTrial').onclick=()=>{
 };
 
 function buttons(){const busy=playing||!!countdownUntil||shuffleSetup;$('contactMode').disabled=busy;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing||cameraStarting;$('handAnchor').disabled=modelReady||playing||cameraStarting;$('projectionExtension').disabled=modelReady||playing||cameraStarting;$('delegateMode').disabled=modelReady||playing||cameraStarting;$('cameraResolution').disabled=modelReady||playing||cameraStarting;$('engineMode').disabled=modelReady||playing||cameraStarting;$('lightMode').disabled=busy||cameraStarting;$('cameraStop').disabled=!modelReady||busy||cameraStarting;$('perfExport').disabled=!perfSamples.length;$('anchorExport').disabled=!anchorTrace.length;$('fsStartBtn').disabled=!modelReady||!trackingReady||busy;$('fsStopBtn').disabled=!busy;$('startBtn').disabled=!modelReady||!trackingReady||busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing||cameraStarting;$('csvBtn').disabled=events.length===0;
-  $('resultsBtn').hidden=$('fsResultsBtn').hidden=!!busy||!events.some(e=>e.outcome==='hit_green'||e.outcome==='miss_green');
+  $('resultsBtn').disabled=!!busy||checking||cameraStarting;
+  $('fsResultsBtn').hidden=!!busy||checking||cameraStarting||!events.length;
+  $('cameraBtn').hidden=!!modelReady;
+  $('cameraStop').hidden=!modelReady&&!cameraStarting;
+  $('startBtn').hidden=!modelReady||!!busy;
+  $('stopBtn').hidden=!busy;
+  $('settingsBtn').disabled=!!busy;
+  if(busy){$('settings').hidden=true;$('settingsBtn').setAttribute('aria-expanded','false')}
   const locked=cameraStarting||modelReady||busy;
   $('resetSetup').disabled=locked||testOverride;
   for(const id of ['setupMode','inputCamera','hardware'])$(id).disabled=locked;
@@ -783,7 +797,7 @@ function record(t,outcome,now,hand='',quality=null){const reaction=outcome==='mi
 }
 function finish(now,aborted=false){if(!playing)return;
   trial?.rounds.push({round:roundNumber,contact_mode:assisted?"adaptive":"fixed",mode:activeMode,difficulty:activeDifficulty,duration:sessionDuration/1000,aborted,score,hits,misses,redHits,events:[...events]});
-  const newRecord=!assisted&&!aborted&&roundAnchor==='fingers'&&saveRecord();playing=false;shuffleLayout=null;sessionEnd=now;targets=[];updateStats(now);buttons();const times=events.filter(e=>e.outcome==='hit_green').map(e=>e.reaction_ms);overlay(aborted?'Session stopped':newRecord?'New personal best!':'Time!',`${score.toLocaleString()} points · ${activeMode==='switch'?hits+' correct · '+redHits+' wrong · best streak '+(switchGame?.bestStreak||0):activeMode==='memory'?memoryRounds+' sequences · longest '+memoryLongest+' · '+redHits+' wrong selections':hits+' green hits · '+redHits+' red hits · '+misses+' missed greens'} · ${times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms average':'No scored hits'}. Press Start game to play again.`);status('Session complete. Export the target events with Download CSV.'+(assisted?' Adaptive gameplay. Personal records unchanged.':roundAnchor!=='fingers'?' Guarded or alternate anchor. Personal records unchanged.':''))}
+  rememberRound(aborted);const newRecord=!aborted&&saveRecord();playing=false;shuffleLayout=null;sessionEnd=now;targets=[];updateStats(now);buttons();const times=events.filter(e=>e.outcome==='hit_green').map(e=>e.reaction_ms);overlay(aborted?'Session stopped':newRecord?'New personal best!':'Time!',`${score.toLocaleString()} points · ${activeMode==='switch'?hits+' correct · '+redHits+' wrong · best streak '+(switchGame?.bestStreak||0):activeMode==='memory'?memoryRounds+' sequences · longest '+memoryLongest+' · '+redHits+' wrong selections':hits+' green hits · '+redHits+' red hits · '+misses+' missed greens'} · ${times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms average':'No scored hits'}. Press Start game to play again.`);status(aborted?'Round stopped.':'Choose See results to explore your round.')}
 let freshPose=false;
 function gameStep(now){
   if(!playing)return;
@@ -899,7 +913,7 @@ function stabilizeStartup(result){
   trackingReady=true;filteredPose=[];collisionPrevious=null;collisionCurrent=null;
   if(checking){overlay('Testing camera','Hold both hands still at shoulder height.');status('Measuring tracking speed and hand visibility…');buttons();return true;}
   overlay('Camera ready',requiresFullBody($('gameMode').value)?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':'Keep both hands in view. Select Start game when ready.');
-  status('Tracking stable. Ready to play · '+(engine==='worker'?'Worker':'Main thread')+' / '+activeDelegate+(fallbackNote?' (fallback)':'')+'.');
+  status('Ready to play.');
   buttons();return true;
 }
 let cameraStarting=false,worker=null,engine='main',generation=0,cameraCallback=null,requestedDelegate='GPU',requestedEngine='auto',fallbackNote='',initMs=null;
@@ -1095,6 +1109,7 @@ function pumpVideo(now){
   }
 }
 function loop(now){
+  if(!report.hidden){requestAnimationFrame(loop);return}
   freshPose=false;
   if(modelReady){
     renderFrames++;if(lastRenderTick!==null)renderGaps.push(now-lastRenderTick);lastRenderTick=now;
@@ -1128,7 +1143,7 @@ function stopCamera(report=true){
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;
   resetTracking();clearStartup();lastVideoTime=-1;lastSubmitted=-1;frameInterval=40;
   $('cameraBtn').disabled=false;buttons();
-  if(report===true){overlay('Ready to reach?','Enable your camera to play.');$('tracking').textContent='Camera is off.';status('Camera stopped. Performance diagnostics remain available for export.')}
+  if(report===true){overlay('Ready to reach?','Enable your camera to play.');$('tracking').textContent='Camera is off.';status('Camera off.')}
 }
 $('cameraBtn').addEventListener('click',async()=>{
   if(cameraStarting||modelReady)return;
@@ -1159,7 +1174,7 @@ async function loadTracker(g){
     let ready=false,lastError;
     for(const [path,delegate] of attempts){
      if(g!==generation)return;
-     try{status('Loading '+path+' / '+delegate+'…');await (path==='worker'?buildWorker(delegate,g):buildMain(delegate,g));ready=true;break;}
+     try{status('Getting the camera ready…');await (path==='worker'?buildWorker(delegate,g):buildMain(delegate,g));ready=true;break;}
      catch(e){if(g!==generation)return;lastError=e;fallbackNote+=(fallbackNote?' | ':'')+path+' '+delegate+': '+e.message;disposeWorker();}
     }
     if(!ready)throw lastError||Error('No inference configuration available');
@@ -1202,25 +1217,82 @@ $('fsStartBtn').addEventListener('click',()=>$('startBtn').click());
 $('fsStopBtn').addEventListener('click',()=>$('stopBtn').click());
 $('fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement===$('stage'))await document.exitFullscreen();else await $('stage').requestFullscreen()}catch(e){status('Unable to enter full screen: '+e.message)}});
 document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===$('stage');$('fullscreenBtn').textContent=active?'⛶ Exit Full Screen':'⛶ Full Screen';$('fullscreenBtn').setAttribute('aria-label',active?'Exit full screen':'Enter full screen')});
-const roundDialog=$('roundDialog');
-roundDialog.addEventListener('close',()=>{roundDialog.session=null});
-$('roundClose').onclick=()=>roundDialog.close();
-$('resultsBtn').onclick=$('fsResultsBtn').onclick=async()=>{
-  if(playing||roundDialog.open||!events.length)return;
-  const rows=events.slice();
+const recent=[];
+function rememberRound(aborted){
+  if(aborted&&!events.length)return;
+  const label=[MODE_NAMES[activeMode],activeDifficulty,sessionDuration/1000+' s',aborted?'Stopped':'',new Date().toLocaleTimeString()].filter(Boolean).join(' · ');
+  recent.unshift({label,events:events.slice(),hits,misses,redHits,score,round:roundNumber,anchor:roundAnchor,extension:roundExtension,adaptive:assisted,mode:activeMode});
+  recent.length=Math.min(10,recent.length);
+}
+const report=$('report'),picker=$('roundPicker');
+function clearChart(){
+  report.session=null;
+  report.dispatchEvent(new Event('close'));
+  $('roundPlot').replaceChildren();
   $('roundTools').hidden=true;
+}
+async function viewRound(){
+  clearChart();
+  const item=recent[Number(picker.value)];
+  $('reportCard').hidden=!item;
+  $('emptyRounds').hidden=!!item;
+  picker.parentElement.hidden=!item;if(!item)return;
+  const rows=item.events;
+  report.session=rows;
+  const choice=['switch','memory'].includes(item.mode);
+  const stats=$('roundStats');
+  stats.replaceChildren();
+  for(const [label,value] of [['Score',item.score],[choice?'Correct':'Hits',item.hits],[choice?'Wrong':'Red hits',item.redHits],...(!choice?[['Misses',item.misses]]:[])]){
+    const block=document.createElement('div'),name=document.createElement('small'),number=document.createElement('strong');
+    name.textContent=label;number.textContent=value.toLocaleString();block.append(name,number);stats.append(block);
+  }
   $('roundSummary').textContent='';
-  $('roundDetail').textContent='Loading your results…';
-  roundDialog.session=rows;
-  roundDialog.showModal();
+  $('roundCSV').disabled=!rows.length;
+  $('roundCSV').onclick=()=>downloadRound(item);
+  if(!item.hits&&!item.misses){$('roundDetail').textContent='No hits or missed green targets to map in this round.';return}
+  $('roundDetail').textContent='Loading charts…';
   try{
     const {showResults}=await import('./results.mjs');
-    if(roundDialog.open&&roundDialog.session===rows)await showResults(roundDialog,rows);
+    if(report.session===rows)await showResults(report,rows);
   }catch{
-    $('roundDetail').textContent='Charts could not load. Close this window and use Download CSV to keep your results.';
+    if(report.session===rows)$('roundDetail').textContent='Chart unavailable. Download the CSV to keep your data.';
   }
+}
+picker.onchange=viewRound;
+$('settingsBtn').onclick=()=>{
+  $('settings').hidden=!$('settings').hidden;
+  $('settingsBtn').setAttribute('aria-expanded',String(!$('settings').hidden));
 };
-$('csvBtn').addEventListener('click',()=>{
+$('closeSettings').onclick=()=>{$('settingsBtn').click();$('settingsBtn').focus()};
+$('resultsBtn').onclick=$('fsResultsBtn').onclick=async()=>{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  location.hash='results';
+};
+$('backPlay').onclick=()=>{location.hash='play'};
+function route(){
+  const showing=location.hash==='#results';
+  if(showing&&(playing||countdownUntil||shuffleSetup||cameraStarting||checking)){
+    history.replaceState(null,'','#play');return;
+  }
+  if(showing&&(stream||modelReady))stopCamera();
+  $('playPage').hidden=showing;
+  $('resultsBtn').hidden=$('settingsBtn').hidden=showing;
+  $('backPlay').hidden=report.hidden=!showing;
+  document.title=showing?'Your results | REACH!':'REACH! | Reaction game';
+  if(showing){
+    renderRecords();
+    picker.replaceChildren(...recent.map((r,i)=>new Option((i===0?'Latest · ':'')+r.label,String(i))));
+    viewRound();
+    $('reportTitle').focus();
+  }else{
+    clearChart();
+    if(location.hash==='#play')$('resultsBtn').focus();
+  }
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+$('csvBtn').addEventListener('click',()=>downloadRound({events,anchor:roundAnchor,extension:roundExtension,round:roundNumber,adaptive:assisted}));
+function downloadRound({events,anchor:roundAnchor,extension:roundExtension,round:roundNumber,adaptive:assisted}){
   if(!events.length)return;
   const headers=['contact_mode','green_radius_px','red_radius_px','cursor_radius_px','frame_age_ms','assisted_only','hand_anchor','projection_extension','game_mode','difficulty','duration_s','event','active_at_spawn','target_id','target_color','outcome','hand','reaction_ms','points_delta','base_points','form_penalty','form_reason','body_scale_ratio','torso_lean_deg','full_pose_fraction','score_after','target_x','target_y','elapsed_ms','memory_round','sequence_length','sequence_step','expected_dot','selected_dot','contact_ms','sequence_complete','sequence_bonus','switch_rule','rule_complexity','rule_number','board_number','ms_since_rule','target_shape','correct_selection','least_common_color','switch_streak','board_colors','round','screen_width','screen_height'];
   const metadata={contact_mode:assisted?'adaptive':'fixed',hand_anchor:roundAnchor,
@@ -1234,7 +1306,7 @@ $('csvBtn').addEventListener('click',()=>{
     return headers.map(key=>cell(row[key])).join(',');
   })].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='reach-session-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
-});
+}
 $('exportRecords').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='reach-personal-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)});
 $('importRecords').addEventListener('click',()=>$('recordsFile').click());
 $('recordsFile').addEventListener('change',async()=>{const file=$('recordsFile').files[0];if(!file)return;try{if(file.size>1000000)throw Error('File too large');const data=JSON.parse(await file.text());if(data.version!==1)throw Error('Unsupported record version');const imported=cleanRecords(data.records);for(const [k,v] of Object.entries(imported))records[k]=mergeRecord(records[k],v);persistRecords();renderRecords();$('recordStatus').textContent=storageOK?'Records merged successfully.':'Records merged in memory only. Export JSON to save.';}catch(e){$('recordStatus').textContent='Import failed: '+e.message}finally{$('recordsFile').value=''}});
@@ -1251,7 +1323,7 @@ if(tipsLink){
 }
 chooseSetup();
 if(cpuLink)$('trialNote').textContent='CPU retry · Lite 360p · Direct video input. Keep both hands visible.';
-listInputs(generation);requestAnimationFrame(loop);
+route();listInputs(generation);requestAnimationFrame(loop);
 </script>
 </body></html>
 

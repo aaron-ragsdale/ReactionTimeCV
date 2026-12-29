@@ -1,10 +1,10 @@
-// Only requested after the player chooses View results.
+// Only requested after the player chooses See results.
 import {createDataVis} from './sdk/datavis.mjs';
 
 const ready=createDataVis({enabled:true});
 export async function showResults(dialog, events){
   const vis=await ready;
-  if(!dialog.open||dialog.session!==events)return;
+  if(dialog.hidden||dialog.session!==events)return;
   const get=id=>dialog.querySelector('#'+id);
   const plot=get('roundPlot'),info=get('roundDetail'),view=get('roundView');
   const grid=get('roundGrid'),save=get('roundSave');

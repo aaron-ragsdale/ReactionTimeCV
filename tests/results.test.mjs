@@ -37,8 +37,10 @@ test('results controls render in memory, update, export and release the chart',a
   assert.equal(view.onchange,null);
 });
 
-test('results are only imported from the results click handler',()=>{
+test('results load on demand on a separate route',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   assert.equal(html.match(/results\.mjs/g)?.length,1);
-  assert.match(html,/fsResultsBtn'\).onclick=async\(\)=>\{[^]*?await import\('\.\/results\.mjs'\)/);
+  assert.match(html,/async function viewRound\(\)[^]*?await import\('\.\/results\.mjs'\)/);
+  assert.match(html,/location.hash='results'/);
+  assert.match(html,/id="settings" hidden/);
 });
