@@ -64,12 +64,13 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 .perf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.perf-grid>div{background:#101b2d;border-radius:8px;padding:8px}.perf-grid small{display:block;font-size:11px;color:#aabbd1}.perf-grid strong{display:block;font-size:15px;color:#65f2b6;margin-top:3px;font-variant-numeric:tabular-nums}.perf-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.perf-actions button{font-size:12px;padding:7px 10px}.perf-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
 .camera-settings{margin-top:14px;border-top:1px solid #30435b;padding-top:12px}.camera-settings summary{cursor:pointer;font-size:14px;font-weight:750;color:#dbe8f8;padding:3px 0;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.camera-settings summary::-webkit-details-marker{display:none}.camera-settings summary::after{content:"";width:7px;height:7px;border-right:2px solid #aabbd1;border-bottom:2px solid #aabbd1;transform:rotate(45deg);margin-right:5px}.camera-settings[open] summary::after{transform:rotate(225deg)}.camera-settings summary:focus-visible{outline:2px solid #65f2b6;outline-offset:4px}.camera-settings .game-setup{border:0;margin-top:9px;padding-top:0}.camera-settings .setup-fields label{min-width:0}
 </style>
-<link rel="stylesheet" href="./play.css">
+<link rel="stylesheet" href="./play.css?v=cal1">
 </head>
 <body>
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#65f2b6" stroke-width="4" stroke-dasharray="76 12 14 12" transform="rotate(-20 22 22)"/><circle cx="22" cy="22" r="10" fill="#65f2b6"/></svg><h1>REACH<span>!</span></h1></div>
+<div class="stats" id="scoreStrip"><div class="stat"><label>Time left</label><strong id="time">30.0</strong></div><div class="stat"><label>Score</label><strong id="score">0</strong></div><div class="stat"><label>Green hits</label><strong id="hits">0</strong></div><div class="stat"><label>Red hits</label><strong id="redHits">0</strong></div><div class="stat"><label>Misses</label><strong id="misses">0</strong></div><div class="stat"><label>Avg reaction</label><strong id="avg">—</strong></div></div>
 <nav><button id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="Game settings"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>Settings</span></button>
 <button id="resultsBtn"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v6m-5 0h10"/></svg>See results</button>
 <button id="backPlay" class="primary" hidden>← Back to game</button></nav></header>
@@ -85,8 +86,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <div class="setup-fields" id="contactPanel"><label style="grid-column:1/-1">Target contact<select id="contactMode"><option value="adaptive">Adaptive gameplay</option><option value="fixed">Fixed assessment</option></select></label><small style="grid-column:1/-1;color:#b8c7da" id="contactNote"></small></div><p id="setupDescription" aria-live="polite">Green and red targets at the original pace.</p>
 <div class="controls"><button id="saveTrial" disabled>Export test</button><button id="csvBtn" disabled>Download CSV</button><label class="check"><input type="checkbox" id="poseCheck" checked>Show pose</label></div>
 <h3>Tracking</h3><p id="tracking">Camera is off.</p><div class="visual-smoothing"><label for="visualAlpha">Landmark responsiveness <output id="alphaValue">0.85</output></label><input id="visualAlpha" type="range" min="0.10" max="1" step=".05" value=".85"><div class="alpha-labels"><span>Smoother</span><span>Raw / fastest</span></div><p>Visual body smoothing only. Hand cursors and hit detection use the selected hand anchor below.</p></div><details class="camera-settings" id="cameraSettings"><summary>Camera settings &amp; diagnostics</summary><div class="game-setup"><div class="setup-fields perf-settings"><label>Tracking model<select id="trackingMode" aria-label="Tracking performance"><option value="smooth">Lite (fast)</option><option value="standard">Full (detail)</option></select></label><label>Hand anchor<select id="handAnchor"><option value="fingers">Fingertip average (original)</option><option value="guardedTips" selected>Guarded fingertips (default)</option><option value="wrist">Wrist only (control)</option><option value="wristEuro">Wrist + One Euro</option><option value="wristKalman">Wrist + Kalman</option><option value="wristHybrid">Wrist + hybrid (prediction display only)</option><option value="projected">Simulated hand · raw</option><option value="projectedGuarded">Simulated hand · anatomy guard</option><option value="projectedEuro">Simulated hand · guarded + One Euro</option></select></label><label>Simulated hand extension<input type="number" id="projectionExtension" min="0" max="1" step=".05" value=".35"></label><label>Processor<select id="delegateMode" aria-label="Pose tracking processor"><option value="GPU">GPU (default; requested)</option><option value="CPU">CPU (alternative)</option></select></label><label>Camera resolution<select id="cameraResolution"><option value="auto">Auto</option><option value="240">240p</option><option value="360" selected>360p (640 × 360)</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label><label>Low-light enhancement<select id="lightMode"><option value="off">Off (baseline)</option><option value="auto">Adaptive · light + tracking trial</option><option value="on">On (experimental)</option></select></label><label>Inference engine<select id="engineMode"><option value="auto">Worker preferred (benchmark)</option><option value="main">Main thread (comparison)</option></select></label></div><div class="perf-grid"><div><small>Camera</small><strong id="actualCamera">—</strong></div><div><small>Render callbacks / pose FPS</small><strong id="actualFPS">—</strong></div><div><small>p95 inference / frame age</small><strong id="actualLatency">—</strong></div><div><small>Lighting (image luma)</small><strong id="actualLight">—</strong></div><div><small>Both hands visible</small><strong id="actualHands">—</strong></div><div><small>Engine / processor</small><strong id="actualEngine">—</strong></div></div><p id="diagnostics">Enable the camera to measure live performance. Frame age is browser delivery to result, not physical motion-to-display latency. GPU is a requested delegate.</p><p><label><input type="checkbox" id="anchorOverlay"> Compare anchors (orange wrist, pink original, green simulated hand)</label> Each contact setting and hand anchor has separate high scores. Hollow cursors are predicted only and cannot score. <a href="https://aaron-ragsdale.github.io/CVModelLab/projection.html" target="_blank" rel="noopener">Hand anchor benchmark ↗</a></p><div class="perf-actions"><button id="perfExport" disabled>Export diagnostics</button><button id="anchorExport" disabled>Export anchor trace</button></div><p>Anchor trace contains local landmark coordinates, visibility masks and timestamps, not images. Export before restarting camera.</p></div></details></section>
-<div class="play-grid"><div class="play-area"><div class="stats"><div class="stat"><label>Time left</label><strong id="time">30.0</strong></div><div class="stat"><label>Score</label><strong id="score">0</strong></div><div class="stat"><label>Green hits</label><strong id="hits">0</strong></div><div class="stat"><label>Red hits</label><strong id="redHits">0</strong></div><div class="stat"><label>Misses</label><strong id="misses">0</strong></div><div class="stat"><label>Avg reaction</label><strong id="avg">—</strong></div></div>
-<div class="stage" id="stage"><video id="video" autoplay playsinline muted webkit-playsinline></video><canvas id="canvas" width="960" height="540" aria-label="Live camera and reaction targets"></canvas><div class="overlay" id="overlay"><div class="message"><div class="demo scene-demo" id="playDemo" aria-label="Stand back, face the camera and reach for green targets without touching the screen. Avoid red."><svg viewBox="0 0 380 265" aria-hidden="true">
+<div class="play-grid"><div class="play-area"><div class="stage" id="stage"><video id="video" autoplay playsinline muted webkit-playsinline></video><canvas id="canvas" width="960" height="540" aria-label="Live camera and reaction targets"></canvas><div class="overlay" id="overlay"><div class="message"><div class="demo scene-demo" id="playDemo" aria-label="Stand back, face the camera and reach for green targets without touching the screen. Avoid red."><svg viewBox="0 0 380 265" aria-hidden="true">
 <path d="M12 181L207 91L369 157L179 251Z" fill="#18283b" stroke="#30445c"/>
 <path d="M51 163L217 232M91 145L256 213M130 127L295 194M169 109L334 175M52 198L247 107M93 216L288 124M136 234L330 141" stroke="#30445c" stroke-width=".7"/>
 <g transform="translate(57 0) scale(.89)">
@@ -145,13 +145,13 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 </g>
 <g class="shuffle-hit-left"><circle cx="40" cy="78" r="29" fill="none" stroke="#65f2b6" stroke-width="2"/><text x="40" y="42" fill="#65f2b6" font-size="13" font-weight="800" text-anchor="middle">HIT!</text></g>
 <g class="shuffle-hit-right"><circle cx="320" cy="78" r="29" fill="none" stroke="#65f2b6" stroke-width="2"/><text x="320" y="42" fill="#65f2b6" font-size="13" font-weight="800" text-anchor="middle">HIT!</text></g>
-</svg><div class="scene-legend"><span>Shuffle left ↔ right</span><span><i style="background:#49efa5"></i>Hit green</span></div></div><div class="demo shuffle-demo" id="memoryDemo" hidden aria-label="Watch the pattern, then reach for each dot in the same order."><svg viewBox="0 0 300 155" aria-hidden="true"><path d="M45 30L150 78L255 125L45 125" fill="none" stroke="#65f2b6" stroke-width="3" stroke-dasharray="8 5"/><circle cx="45" cy="30" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="45" y="35" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">1</text><circle cx="150" cy="30" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="255" cy="30" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="45" cy="78" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="150" cy="78" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="150" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">2</text><circle cx="255" cy="78" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="45" cy="125" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="45" y="130" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">4</text><circle cx="150" cy="125" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="255" cy="125" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="255" y="130" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">3</text></svg><div class="scene-legend">Watch · remember · repeat</div></div><div class="demo shuffle-demo" id="switchDemo" hidden aria-label="Read the current rule and reach for the matching shapes."><svg viewBox="0 0 300 150" aria-hidden="true"><rect x="65" y="4" width="170" height="29" rx="8" fill="#293e55"/><text x="150" y="23" fill="#fff" text-anchor="middle" font-size="12" font-weight="bold">LEAST COMMON COLOR</text><circle cx="45" cy="75" r="19" fill="#60a5fa"/><path d="M255 54L277 92H233Z" fill="#60a5fa"/><rect x="26" y="111" width="38" height="34" rx="4" fill="#60a5fa"/><circle cx="255" cy="128" r="18" fill="#fbbf24"/><circle cx="255" cy="128" r="25" fill="none" stroke="#65f2b6" stroke-width="2" stroke-dasharray="5 4"/><path d="M135 75L147 86L172 60" stroke="#65f2b6" stroke-width="5" stroke-linecap="round" fill="none"/></svg><div class="scene-legend">Read · react · switch</div></div><h2 id="messageTitle">Ready to reach?</h2><p id="messageText">Enable your camera, stand back and reach for the targets without touching the screen.</p></div></div><div class="stage-hint" id="stageHint">Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span></div>
+</svg><div class="scene-legend"><span>Shuffle left ↔ right</span><span><i style="background:#49efa5"></i>Hit green</span></div></div><div class="demo shuffle-demo" id="memoryDemo" hidden aria-label="Watch the pattern, then reach for each dot in the same order."><svg viewBox="0 0 300 155" aria-hidden="true"><path d="M45 30L150 78L255 125L45 125" fill="none" stroke="#65f2b6" stroke-width="3" stroke-dasharray="8 5"/><circle cx="45" cy="30" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="45" y="35" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">1</text><circle cx="150" cy="30" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="255" cy="30" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="45" cy="78" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="150" cy="78" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="150" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">2</text><circle cx="255" cy="78" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="45" cy="125" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="45" y="130" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">4</text><circle cx="150" cy="125" r="14" fill="#26394d" stroke="#8196ad"/><circle cx="255" cy="125" r="14" fill="#4af5a5" stroke="#8196ad"/><text x="255" y="130" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3226">3</text></svg><div class="scene-legend">Watch · remember · repeat</div></div><div class="demo shuffle-demo" id="switchDemo" hidden aria-label="Read the current rule and reach for the matching shapes."><svg viewBox="0 0 300 150" aria-hidden="true"><rect x="65" y="4" width="170" height="29" rx="8" fill="#293e55"/><text x="150" y="23" fill="#fff" text-anchor="middle" font-size="12" font-weight="bold">LEAST COMMON COLOR</text><circle cx="45" cy="75" r="19" fill="#60a5fa"/><path d="M255 54L277 92H233Z" fill="#60a5fa"/><rect x="26" y="111" width="38" height="34" rx="4" fill="#60a5fa"/><circle cx="255" cy="128" r="18" fill="#fbbf24"/><circle cx="255" cy="128" r="25" fill="none" stroke="#65f2b6" stroke-width="2" stroke-dasharray="5 4"/><path d="M135 75L147 86L172 60" stroke="#65f2b6" stroke-width="5" stroke-linecap="round" fill="none"/></svg><div class="scene-legend">Read · react · switch</div></div><h2 id="messageTitle">Ready to reach?</h2><p id="messageText">Select Calibrate, then step back until you see your hand markers.</p></div></div><div class="stage-hint" id="stageHint">Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span></div>
 <button class="fullscreen-toggle" id="fullscreenBtn" type="button" aria-label="Enter full screen">⛶ Full Screen</button>
 <div class="fullscreen-hud" aria-live="off"><div class="hud-stat"><span>Time</span><strong id="fsTime">30.0</strong></div><div class="hud-stat"><span>Score</span><strong id="fsScore">0</strong></div><div class="hud-stat"><span>Green</span><strong id="fsHits">0</strong></div><div class="hud-stat"><span>Red</span><strong id="fsRedHits">0</strong></div><div class="hud-stat"><span>Misses</span><strong id="fsMisses">0</strong></div></div>
-<div class="fullscreen-actions"><button type="button" id="fsResultsBtn" hidden>See results</button><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
+<div id="previewNote" hidden></div><div class="fullscreen-actions"><button id="fsCalibrate" type="button">Calibrate</button><button type="button" id="fsResultsBtn" hidden>See results</button><button type="button" id="fsStartBtn">Start game</button><button type="button" id="fsStopBtn">Stop</button></div></div>
 </div>
 <aside class="panel play-options"><h2>Choose your game</h2><div class="setup-fields"><label>Game mode<select id="gameMode"><option value="classic">Classic</option><option value="fullclassic">Full Classic</option><option value="green">Green only</option><option value="single">Single target</option><option value="shuffle">Lateral Shuffle</option><option value="memory">Memory Sequence</option><option value="switch">Switch</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label><label>Duration<select id="duration"><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label></div><p id="playInstructions"></p>
-<div class="actions"><button id="cameraBtn">Enable camera</button><button id="cameraStop" disabled>Stop camera</button><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button></div><div class="status" id="status" role="status"></div></aside></div>
+<div class="actions"><button id="cameraBtn">Calibrate</button><button id="recalibrate" hidden>Recalibrate</button><button id="cameraStop" disabled>Stop camera</button><button class="primary" id="startBtn" disabled>Start game</button><button id="stopBtn" disabled>Stop</button></div><div class="status" id="status" role="status"></div></aside></div>
 <p class="privacy">Camera images stay on this device. Tracking runs in your browser.</p>
 </section>
 <section id="report" class="report" hidden>
@@ -172,6 +172,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 </section>
 </main>
 <script type="module">
+import {createMarkerGate} from './calibration.mjs';
 import {tolerance,contactGeometry,eligible,evaluate,preferCandidate} from './sdk/interaction.mjs?v=14c9946';
 import {baseline,alternative,decide,summarize} from './camera-trial.mjs';
 import {HAND_IDS,usable,candidates,selectHands,nearEdge} from './hand-anchor.mjs?v=1';
@@ -195,7 +196,7 @@ const W=960,H=540,RADIUS=35,MIN_SPAWN_GRACE=160,RED_PENALTY=300;
 const MODES={switch:{maxTargets:0,maxGreen:0,maxRed:0,redChance:0,label:'Switch'},fullclassic:{maxTargets:3,maxGreen:2,maxRed:1,redChance:.30,label:'Full-body Classic'},memory:{maxTargets:0,maxGreen:0,maxRed:0,redChance:0,label:'Memory Sequence'},shuffle:{maxTargets:2,maxGreen:1,maxRed:0,redChance:0,label:'Lateral Shuffle'},classic:{maxTargets:3,maxGreen:2,maxRed:1,redChance:.30,label:'Green and red targets'},green:{maxTargets:2,maxGreen:2,maxRed:0,redChance:0,label:'Green targets only'},single:{maxTargets:1,maxGreen:1,maxRed:0,redChance:0,label:'One green target at a time'}};
 const DIFFICULTIES={easy:{gap:1.35,life:1.45,label:'with extra time to react'},normal:{gap:1,life:1,label:'at the original pace'},hard:{gap:.72,life:.72,label:'with faster, shorter-lived targets'}};
 let gameConfig={...MODES.classic,...DIFFICULTIES.normal};
-let activeMode='classic',activeDifficulty='normal',shuffleSetup=false,shuffleStable=0,shuffleLayout=null,shuffleSide=0,shuffleArmed=false;
+let activeMode='classic',activeDifficulty='normal',shuffleLayout=null,shuffleSide=0,shuffleArmed=false;
 const RECORD_KEY='reach.personalRecords.v1';
 const MODE_NAMES={switch:'Switch',classic:'Classic',fullclassic:'Full Classic',green:'Green only',single:'Single target',shuffle:'Lateral Shuffle',memory:'Memory Sequence'};
 let records={};let storageOK=true;
@@ -211,7 +212,7 @@ $('setupDescription').textContent=switchMode?({easy:'3 spaced targets · simple 
 $('playInstructions').textContent=switchMode?'Read the current rule and reach for a matching target. Rules change throughout the game.':memoryMode?'Watch the sequence, then hold your hand briefly over each dot in the same order.':shuffle?'Keep your full body in view. Shuffle left and right to hit green targets. Stay back for full points.':fullClassic?'Keep your entire body in view. Hit green targets, avoid red, and stay back and upright for full points.':'Stand back and keep your body in view. Reach for green targets as quickly as possible and avoid red targets.';
 $('stageHint').innerHTML=switchMode?'Read the rule · hit a matching target':memoryMode?'Watch the pattern · repeat in order':shuffle?'Shuffle left ↔ right · hit <span style="color:#68ffc2;font-weight:800">green</span>': 'Touch <span style="color:#68ffc2;font-weight:800">green</span> · avoid <span style="color:#ff838a;font-weight:800">red</span>';
 syncDemoVisibility();renderRecords();
-if(!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent))$('messageText').textContent=switchMode?'Follow the changing color, shape and hand rules.':memoryMode?'Watch the pattern and reproduce it with your hand.':(shuffle||fullClassic)?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':modelReady?'Stand back, keep both hands in view, then select Start game.':'Enable your camera, stand back and reach for the targets without touching the screen.';
+if(!playing&&!countdownUntil&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent))$('messageText').textContent=switchMode?'Follow the changing color, shape and hand rules.':memoryMode?'Watch the pattern and reproduce it with your hand.':(shuffle||fullClassic)?'Stand centered with your head, hands and feet visible. Select Calibrate to check your position.':modelReady?'Stand back, keep both hands in view, then select Start game.':'Select Calibrate, then step back until you see your hand markers.';
 }
 
 const HAND_CURSOR_RADIUS=18;
@@ -223,7 +224,7 @@ function contactUI(){
  const adaptive=$('contactMode').value==='adaptive';
  const g=contactGeometry(adaptive,scale);
  $('contactNote').textContent=adaptive?
-   'Green reach expands as tracking slows. Red needs a closer touch. Current radius '+g.green_radius_px+' px.':
+   'Calibration sizes the green cursor for your tracking speed. Red needs a closer touch. Current radius '+g.green_radius_px+' px.':
    'Fixed contact sizes. High scores are separate for each tracking setup.';
 }
 function currentGeometry(){
@@ -237,10 +238,10 @@ function nextGap(){const r=Math.random();return gameConfig.gap*(r<.20?randomBetw
 const $=id=>document.getElementById(id);const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let filteredPose=[];
 let activeDelegate='GPU',inferenceMs=0,poseFPS=0,poseFrames=0,fpsSince=0,trackingStatusAt=0,frameInterval=40,landmarker=null,stream=null,poseResults=null,modelReady=false,playing=false,started=0,ended=0,targets=[],nextSpawn=0,lastInfer=0,lastVideoTime=-1,prevHands={},events=[],hits=0,misses=0,redHits=0,score=0,sessionEnd=0,flashes=[],nextId=1;
-let countdownHeld=false,countdownUntil=0,lastCountdownLabel='',goUntil=0;
+let countdownUntil=0,lastCountdownLabel='',goUntil=0;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-function syncDemoVisibility(){const ready=!$('overlay').classList.contains('hidden')&&!playing&&!countdownUntil&&!shuffleSetup&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent);const mode=$('gameMode').value;$('playDemo').hidden=!ready||mode==='shuffle'||mode==='memory'||mode==='switch';$('switchDemo').hidden=!ready||mode!=='switch';$('shuffleDemo').hidden=!ready||mode!=='shuffle';$('memoryDemo').hidden=!ready||mode!=='memory';}
-function overlay(title,description,show=true){$('overlay').classList.toggle('counting',(!!countdownUntil&&!countdownHeld)||!!goUntil);$('messageTitle').textContent=title;$('messageText').textContent=description;$('overlay').classList.toggle('hidden',!show);syncDemoVisibility();}
+function syncDemoVisibility(){const ready=!$('overlay').classList.contains('hidden')&&!playing&&!countdownUntil&&['Ready to reach?','Camera ready'].includes($('messageTitle').textContent);const mode=$('gameMode').value;$('playDemo').hidden=!ready||mode==='shuffle'||mode==='memory'||mode==='switch';$('switchDemo').hidden=!ready||mode!=='switch';$('shuffleDemo').hidden=!ready||mode!=='shuffle';$('memoryDemo').hidden=!ready||mode!=='memory';}
+function overlay(title,description,show=true){$('overlay').classList.toggle('counting',!!countdownUntil||!!goUntil);$('messageTitle').textContent=title;$('messageText').textContent=description;$('overlay').classList.toggle('hidden',!show);syncDemoVisibility();}
 function status(s){$('status').textContent=s}
 const pilotLink=new URLSearchParams(location.search).has('test');
 const cpuLink=new URLSearchParams(location.search).get('cpu')==='1';
@@ -350,10 +351,7 @@ function ready(reason){
   }
   const profile=$('trackingMode').value==='smooth'?'Lite':'Full';
   $('trialNote').textContent=profile+' · '+video.videoWidth+'×'+video.videoHeight+' · '+engine+' / '+activeDelegate+' · '+reason;
-  if(trackingReady){
-    overlay('Camera ready','Keep both hands in view. Select Start game when ready.');
-    status('Ready to play.');
-  }
+  previewMessage='';
   buttons();
 }
 function reportSample(s){
@@ -362,6 +360,7 @@ function reportSample(s){
   if(trial.samples.length>7200)trial.samples.shift();
   $('saveTrial').disabled=false;
   if(!checking)return;
+  if(!trackingReady||!gate.steady(performance.now())){windows=[];return}
   if(s.observed_frames===0){
     $('trialNote').textContent='Waiting for camera frames · '+engine+' / '+activeDelegate;
     return;
@@ -423,7 +422,7 @@ async function switchProfile(profile,next,reason){
     if(g!==generation)return;
     if(next==='restore'){
       ready(reason);
-      overlay('Stabilizing tracking','Keep your shoulders and hands in view.');
+      overlay('','',false);
     }
   }catch(e){
     if(g!==generation)return;
@@ -440,10 +439,21 @@ $('saveTrial').onclick=()=>{
   a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
 
-function buttons(){const busy=playing||!!countdownUntil||shuffleSetup;$('contactMode').disabled=busy;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing||cameraStarting;$('handAnchor').disabled=modelReady||playing||cameraStarting;$('projectionExtension').disabled=modelReady||playing||cameraStarting;$('delegateMode').disabled=modelReady||playing||cameraStarting;$('cameraResolution').disabled=modelReady||playing||cameraStarting;$('engineMode').disabled=modelReady||playing||cameraStarting;$('lightMode').disabled=busy||cameraStarting;$('cameraStop').disabled=!modelReady||busy||cameraStarting;$('perfExport').disabled=!perfSamples.length;$('anchorExport').disabled=!anchorTrace.length;$('fsStartBtn').disabled=!modelReady||!trackingReady||busy;$('fsStopBtn').disabled=!busy;$('startBtn').disabled=!modelReady||!trackingReady||busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing||cameraStarting;$('csvBtn').disabled=events.length===0;
+function buttons(){const busy=playing||!!countdownUntil;$('contactMode').disabled=busy;$('gameMode').disabled=busy;$('difficulty').disabled=busy;$('duration').disabled=busy;$('trackingMode').disabled=modelReady||playing||cameraStarting;$('handAnchor').disabled=modelReady||playing||cameraStarting;$('projectionExtension').disabled=modelReady||playing||cameraStarting;$('delegateMode').disabled=modelReady||playing||cameraStarting;$('cameraResolution').disabled=modelReady||playing||cameraStarting;$('engineMode').disabled=modelReady||playing||cameraStarting;$('lightMode').disabled=busy||cameraStarting;$('cameraStop').disabled=!modelReady||busy||cameraStarting;$('perfExport').disabled=!perfSamples.length;$('anchorExport').disabled=!anchorTrace.length;$('fsStopBtn').disabled=!busy;$('stopBtn').disabled=!busy;$('cameraBtn').disabled=modelReady||playing||cameraStarting;$('csvBtn').disabled=events.length===0;
   $('resultsBtn').disabled=!!busy||checking||cameraStarting;
   $('fsResultsBtn').hidden=!!busy||checking||cameraStarting||!events.length;
-  $('cameraBtn').hidden=!!modelReady;
+  $('cameraBtn').hidden=modelReady||cameraStarting;
+  $('cameraStop').textContent=cameraStarting?'Cancel':'Stop camera';
+  $('recalibrate').hidden=!modelReady||!!busy;
+  $('fsCalibrate').hidden=!!busy||cameraStarting;
+  $('fsCalibrate').textContent=modelReady?'Recalibrate':'Calibrate';
+  $('fsStartBtn').hidden=!modelReady||!!busy;
+  $('fsStopBtn').hidden=!busy;
+  $('previewNote').hidden=!modelReady||!!busy;
+  $('stageHint').hidden=!!modelReady&&!busy;
+  if(busy||!modelReady)previewMessage='';
+  $('lightMode').disabled=modelReady||cameraStarting||!!busy;
+  $('startBtn').disabled=$('fsStartBtn').disabled=!!busy||!canStart(performance.now());
   $('cameraStop').hidden=!modelReady&&!cameraStarting;
   $('startBtn').hidden=!modelReady||!!busy;
   $('stopBtn').hidden=!busy;
@@ -453,7 +463,7 @@ function buttons(){const busy=playing||!!countdownUntil||shuffleSetup;$('contact
   $('resetSetup').disabled=locked||testOverride;
   for(const id of ['setupMode','inputCamera','hardware'])$(id).disabled=locked;
   if($('setupMode').value!=='manual')for(const id of Object.keys(presets))$(id).disabled=true;
-  if(checking)$('startBtn').disabled=$('fsStartBtn').disabled=true;
+
   $('cameraStop').disabled=busy||(!modelReady&&!cameraStarting);
 }
 let lastStatsAt=-Infinity;
@@ -532,19 +542,13 @@ function drawShuffleFeedback(now){
   ctx.fillStyle='rgba(10,20,34,.92)';ctx.fillRect(x,y,w,40);ctx.strokeStyle='#ffb15f';ctx.lineWidth=2;ctx.strokeRect(x,y,w,40);
   ctx.fillStyle='#ffcf91';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,W/2,y+20,w-16);ctx.restore();
 }
-function calibrateShuffle(){const b=bodyMetrics();const easy=activeDifficulty==='easy';const half=clamp(b.height*(easy?.48:1.05),easy?105:W*.34,easy?265:W*.40);
+function calibrateShuffle(difficulty){const b=bodyMetrics();const easy=difficulty==='easy';const half=clamp(b.height*(easy?.48:1.05),easy?105:W*.34,easy?265:W*.40);
 // Reserve space around the target and keep the two stations symmetric about the camera.
 if(Math.abs(b.center-W/2)>W*.12)return null;
 const center=clamp(b.center,half+58,W-half-58);
 const mid=clamp(b.shoulderY+.18*(b.hipY-b.shoulderY),65,H-65);
 return {xs:[center-half,center+half],ys:[mid,mid],mid,high:clamp(b.shoulderY-.16*b.height,65,H-65),low:clamp(b.hipY+.13*b.height,65,H-65),center:b.center,half,form:shuffleForm(poseResults?.landmarks?.[0])};}
 function requiresFullBody(mode=activeMode){return mode==='shuffle'||mode==='fullclassic'}
-function shuffleWait(now){if(!fullBodyVisible(now)){shuffleStable=0;shuffleLayout=null;countdownUntil=0;if($('messageTitle').textContent!=='Full body check')overlay('Full body check','Step back until your head, hands and feet are visible.');return}
-if(!shuffleStable)shuffleStable=now;
-if(now-shuffleStable<650)return;
-const layout=activeMode==='fullclassic'?{form:shuffleForm(poseResults?.landmarks?.[0])}:calibrateShuffle();
-if(!layout||!layout.form||layout.form.scale<=1){shuffleStable=0;overlay('Center yourself','Stand in the middle of the camera with room to shuffle both ways.');return}
-shuffleLayout=layout;shuffleSide=0;shuffleSetup=false;countdownUntil=now+3000;lastCountdownLabel='3';overlay('3','Keep your full body in view.');status(activeMode==='fullclassic'?'Full body detected. Ready to reach.':'Full body detected. Ready to shuffle.');buttons();}
 function activateShuffle(now,side){shuffleSide=side;shuffleArmed=false;const l=shuffleLayout;
 if(activeDifficulty==='hard'){const heights=[l.high,l.mid,l.low];const choices=heights.filter(y=>Math.abs(y-l.ys[side])>8);l.ys[side]=(choices.length?choices:heights)[Math.floor(Math.random()*(choices.length||heights.length))];}
 targets=[{id:nextId++,kind:'green',x:l.xs[side],y:l.ys[side],born:now,lifetime:Math.max(1,ended-now),expires:ended,active_at_spawn:1}];}
@@ -843,8 +847,8 @@ function gameStep(now){
   updateStats(now);
 }
 function draw(now){ctx.clearRect(0,0,W,H);
-  if(video.readyState>=2){if(playing||countdownUntil||shuffleSetup){ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,W,H);ctx.restore();}ctx.fillStyle='rgba(9,17,30,.18)';ctx.fillRect(0,0,W,H)}else{ctx.fillStyle='#314257';ctx.textAlign='center';ctx.font='22px system-ui';ctx.fillText('Camera preview will appear here',W/2,H/2)}
-  if(filteredPose.length&&$('poseCheck').checked){
+  if(video.readyState>=2){if(playing||countdownUntil){ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,W,H);ctx.restore();}ctx.fillStyle='rgba(9,17,30,.18)';ctx.fillRect(0,0,W,H)}else{ctx.fillStyle='#314257';ctx.textAlign='center';ctx.font='22px system-ui';ctx.fillText('Camera preview will appear here',W/2,H/2)}
+  if(filteredPose.length&&($('poseCheck').checked||(!playing&&!countdownUntil))){
     ctx.strokeStyle='rgba(106,255,188,.78)';ctx.lineWidth=2.5;
     for(const pts of filteredPose){
       for(const c of poseConnections){
@@ -859,12 +863,12 @@ function draw(now){ctx.clearRect(0,0,W,H);
       }
     }
   }
-  if(activeMode==='switch')drawSwitch(now);
-  if(activeMode==='memory')drawMemory(now);
-  if(activeMode==='shuffle')drawShuffleStations();
+  if(playing&&activeMode==='switch')drawSwitch(now);
+  if(playing&&activeMode==='memory')drawMemory(now);
+  if(playing&&activeMode==='shuffle')drawShuffleStations();
   for(const t of targets){const pulse=1+.05*Math.sin(now/110),green=t.kind==='green';ctx.shadowBlur=30;ctx.shadowColor=green?'#49e69a':'#ff566a';ctx.fillStyle=green?'rgba(26,223,132,.23)':'rgba(255,58,82,.24)';ctx.beginPath();ctx.arc(t.x,t.y,(RADIUS+13)*pulse,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=green?'#4af5a5':'#ff5268';ctx.beginPath();ctx.arc(t.x,t.y,RADIUS*pulse,0,Math.PI*2);ctx.fill();ctx.fillStyle=green?'#0f583e':'#661a2b';ctx.beginPath();ctx.arc(t.x,t.y,12,0,Math.PI*2);ctx.fill();const remaining=Math.max(0,(t.expires-now)/t.lifetime);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.beginPath();ctx.arc(t.x,t.y,RADIUS+8,-Math.PI/2,-Math.PI/2+remaining*2*Math.PI);ctx.stroke()}
   flashes=flashes.filter(f=>now-f.time<650);for(const f of flashes){const age=now-f.time;ctx.globalAlpha=1-age/650;ctx.strokeStyle=f.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,RADIUS+15+age/13,0,Math.PI*2);ctx.stroke();ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.fillStyle=f.color;ctx.fillText(f.label,f.x,f.y-65-age/20);ctx.globalAlpha=1}
-  if($('poseCheck').checked){
+  if($('poseCheck').checked||(!playing&&!countdownUntil)){
      ctx.save();for(const h of handsFromPose()){ctx.fillStyle='rgba(140,247,255,.65)';ctx.strokeStyle=h.source==='predicted'?'#ffce7a':'#e2fcff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(h.x,h.y,currentGeometry().cursor_radius_px,0,Math.PI*2);if(h.source==='predicted')ctx.setLineDash([4,3]);else ctx.fill();ctx.stroke();ctx.setLineDash([]);}ctx.restore();
    }
    if($('anchorOverlay').checked){const pts=poseResults?.landmarks?.[0],f=poseResults?.anchorFrame;ctx.save();for(const [side,ids] of Object.entries(HAND_IDS)){const c=candidates(pts,ids,W,H);const proj=f?.anchors.projectedEuro[side]?.point;const mapped=proj?{x:(1-proj.x/f.w)*W,y:proj.y/f.h*H}:null;for(const [p,color] of [[c.wrist,'#ffb454'],[c.raw,'#ff84dc'],[mapped,'#68f2a0']]){if(!p)continue;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);ctx.stroke();}}ctx.restore();}
@@ -874,18 +878,53 @@ function draw(now){ctx.clearRect(0,0,W,H);
 // Initial pose acquisition: don't draw or score from unstable first predictions.
 const STARTUP_SETTLE_MS=800,STARTUP_STABLE_FRAMES=4;
 let trackingReady=false,startupCount=0,startupPrevious=null;
-// Keep a rolling window while the camera is open. A single visible hand
-// remains sufficient for one-handed play. Predicted cursors are excluded.
-let recentHands=[];
-function observeHands(at,count){
-  if(!count||at-(recentHands.at(-1)??at)>250)recentHands=[];
-  if(count)recentHands.push(at);
-  while(recentHands.length&&at-recentHands[0]>1100)recentHands.shift();
+const gate=createMarkerGate();
+let readyLayout=null,layoutKey='',layoutSince=null,previewMessage='',lostSince=null;
+function clearStartup(){
+  gate.reset();readyLayout=null;layoutKey='';layoutSince=null;previewMessage='';
+  lostSince=null;trackingReady=false;startupCount=0;startupPrevious=null;
 }
-function liveReady(now){
-  return recentHands.length>=10&&now-recentHands.at(-1)<=200&&now-recentHands[0]>=950;
+function bodyKey(){
+  return $('gameMode').value+'|'+$('difficulty').value;
 }
-function clearStartup(){recentHands=[];countdownHeld=false;trackingReady=false;startupCount=0;startupPrevious=null}
+function canStart(now){
+  return modelReady&&!checking&&!cameraStarting&&!!gate.profile&&gate.live(now)&&
+    (!requiresFullBody($('gameMode').value)||(layoutKey===bodyKey()&&!!readyLayout&&fullBodyVisible(now)));
+}
+function preview(now){
+  if(!modelReady||playing||countdownUntil)return;
+  const mode=$('gameMode').value,body=requiresFullBody(mode);
+  if(bodyKey()!==layoutKey){layoutKey=bodyKey();readyLayout=null;layoutSince=null}
+  if(body&&!readyLayout){
+    if(!fullBodyVisible(now)||!gate.live(now))layoutSince=null;
+    else{
+      layoutSince??=now;
+      if(now-layoutSince>=650){
+        const layout=mode==='fullclassic'?{form:shuffleForm(poseResults.landmarks[0])}:calibrateShuffle($('difficulty').value);
+        if(layout?.form?.scale>1)readyLayout=layout;
+      }
+    }
+  }
+  if(!gate.profile&&!checking&&trackingReady&&gate.steady(now)&&adaptiveLight.state!=='trial'&&
+     perfSamples.some(s=>s.tracking_ready&&s.accepted_frames>0)&&($('lightMode').value!=='auto'||now-cameraReadyAt>=3200)){
+    gate.lock(now,{scale,gamma:gammaCurrent});
+  }
+  const start=canStart(now);
+  if($('startBtn').disabled===start)$('startBtn').disabled=$('fsStartBtn').disabled=!start;
+  const message=!gate.live(now)?'Show your shoulders and at least one hand.':
+    checking?'Checking tracking speed. Keep your hands visible.':
+    !gate.profile?'Hold still while the markers settle.':
+    !start?'Center yourself with your head, hands and feet in view.':
+    'Ready! Select Start game.';
+  if(message!==previewMessage){
+    previewMessage=message;
+    $('previewNote').textContent=message;
+    $('previewNote').classList.toggle('ready',start);
+    $('previewNote').hidden=false;
+    $('startBtn').textContent=$('fsStartBtn').textContent=start?'Start game':gate.profile?'Waiting for markers':'Calibrating…';
+    status('');
+  }
+}
 function startupAnchor(pts,frame){
   const a=pts?.[11],b=pts?.[12];
   if(!usable(a)||!usable(b))return null;
@@ -911,9 +950,6 @@ function stabilizeStartup(result){
   startupPrevious={...anchor,at:result.at};
   if(result.at-cameraReadyAt<STARTUP_SETTLE_MS||startupCount<STARTUP_STABLE_FRAMES)return false;
   trackingReady=true;filteredPose=[];collisionPrevious=null;collisionCurrent=null;
-  if(checking){overlay('Testing camera','Hold both hands still at shoulder height.');status('Measuring tracking speed and hand visibility…');buttons();return true;}
-  overlay('Camera ready',requiresFullBody($('gameMode').value)?'Stand centered with your head, hands and feet visible. Select Start game to calibrate.':'Keep both hands in view. Select Start game when ready.');
-  status('Ready to play.');
   buttons();return true;
 }
 let cameraStarting=false,worker=null,engine='main',generation=0,cameraCallback=null,requestedDelegate='GPU',requestedEngine='auto',fallbackNote='',initMs=null;
@@ -941,9 +977,9 @@ function measureLight(now){
   adaptiveLight.probe(lightProbe,now);lightProbeMs.push(performance.now()-start);
 }
 function gammaForFrame(now){
-  gammaCurrent=adaptiveLight.choose($('lightMode').value,now,playing);enhancing=gammaCurrent!==1;return gammaCurrent;
+  gammaCurrent=gate.profile?.gamma??adaptiveLight.choose($('lightMode').value,now,false);enhancing=gammaCurrent!==1;return gammaCurrent;
 }
-function resetTracking(){steps=[];scale=1;contactAge=null;
+function resetTracking(){gate.lose();steps=[];scale=gate.profile?.scale??1;contactAge=null;
   filteredPose=[];poseResults=null;prevHands={};collisionPrevious=null;collisionCurrent=null;pendingPose=null;lastInfer=0;anchorStream=null;anchorShape=null;
 }
 function resetPerf(){steps=[];scale=1;contactAge=null;
@@ -961,7 +997,7 @@ function showPerf(now){
     inference_median_ms:median(latencies),inference_p95_ms:p95(latencies),frame_age_p95_ms:p95(ages),preprocess_p95_ms:p95(preprocessTimes),bitmap_p95_ms:p95(bitmapTimes),round_trip_p95_ms:p95(roundTripTimes),render_gap_p95_ms:p95(renderGaps),render_gaps_over_50ms:renderGaps.filter(g=>g>50).length,observed_frames:cameraFrames,submitted_frames:submittedFrames,accepted_frames:poseCount,skipped_frames:skippedFrames,unobserved_presented_frames:video.requestVideoFrameCallback?unobservedFrames:null,stale_results:staleResults,overwritten_results:overwrittenResults,
     hand_anchor:handAnchor(),projection_extension:projectionExtension(),both_hands_fraction:poseCount?handFrames/poseCount:null,luma:rawLight===null?null:Math.round(rawLight),enhancement:enhancing,light_mode:$('lightMode').value,adaptive_policy:'coverage-trial-v1',gamma_current:gammaCurrent,gamma_raw_frames:gammaFrames.raw,gamma_mild_frames:gammaFrames.mild,gamma_strong_frames:gammaFrames.strong,lighting_class:lighting.lighting,center_luma:lightProbe?.centerMean??null,dark_fraction:lightProbe?.dark??null,center_dark_fraction:lightProbe?.centerDark??null,bright_fraction:lightProbe?.bright??null,lighting_probe_p95_ms:p95(lightProbeMs),adaptive_state:lighting.state,adaptive_reason:lighting.reason,adaptive_baseline_coverage:lighting.baseline?.coverage??lighting.decision?.baseline?.coverage??null,adaptive_baseline_fps:lighting.baseline?.fps??lighting.decision?.baseline?.fps??null,adaptive_window_coverage:lighting.window?.coverage??null,adaptive_trial_coverage:lighting.decision?.candidate?.coverage??null,adaptive_trial_fps:lighting.decision?.candidate?.fps??null,adaptive_trial_accepted:lighting.decision?.accepted??null,tracking_ready:trackingReady,playing,game_mode:activeMode};
   sample.hand_step_p95_px=p95(steps);steps=[];
-  scale=tolerance([...perfSamples.slice(-2),sample]);
+  scale=gate.profile?.scale??tolerance([...perfSamples.slice(-2),sample]);
   Object.assign(sample,currentGeometry());contactUI();
   perfSamples.push(sample);if(perfSamples.length>7200)perfSamples.shift();
   const fmt=n=>n===null?'—':Math.round(n)+' ms';
@@ -1009,7 +1045,7 @@ function buildWorker(delegate,g){
 }
 function acceptResult(result){
   inferenceBusy=false;
-  if(!modelReady)return;
+  if(!modelReady||!report.hidden)return;
   const now=performance.now();
   latencies.push(result.inference);ages.push(now-result.at);preprocessTimes.push(result.prep);if(Number.isFinite(result.sentAt))roundTripTimes.push(now-result.sentAt);
   // Discard very old frames instead of scoring a stale pose.
@@ -1017,7 +1053,7 @@ function acceptResult(result){
   if(pendingPose){overwrittenResults++;result.skipCollisionHistory=true;}
   result.anchorFrame=constructAnchors(result);
   pendingPose=result;poseCount++;
-  const pts=result.landmarks?.[0],trackedHands=frameHands(result.anchorFrame,pts,false).length,appliedGamma=result.gamma??1;observeHands(result.at,trackedHands);if(trackedHands===2)handFrames++;gammaFrames[appliedGamma===1?'raw':appliedGamma===.85?'mild':'strong']++;adaptiveLight.observe({t:now,gamma:appliedGamma,coverage:trackedHands/2,pose:!!pts?.length,age:now-result.at});
+  const pts=result.landmarks?.[0],trackedHands=frameHands(result.anchorFrame,pts,false).length,appliedGamma=result.gamma??1;if(trackedHands===2)handFrames++;gammaFrames[appliedGamma===1?'raw':appliedGamma===.85?'mild':'strong']++;if(!gate.profile)adaptiveLight.observe({t:now,gamma:appliedGamma,coverage:trackedHands/2,pose:!!pts?.length,age:now-result.at});
   for(const [hand,ids] of Object.entries(HAND_IDS)){
    const c=candidates(pts,ids,W,H),previous=anchorLast[hand],dt=previous?result.at-previous.at:null;
    const step=(key)=>dt>0&&dt<=100&&previous[key]&&c[key]?Math.hypot(c[key].x-previous[key].x,c[key].y-previous[key].y):null;
@@ -1039,15 +1075,15 @@ function trackingFailure(message){
   }
   if(checking&&phase==='candidate'&&stream?.active){switchProfile(baseline,'restore','Alternative failed. Using Lite.');return}
   $('trialNote').textContent='Tracking stopped. Check camera and retry.';
-  inferenceBusy=false;resetTracking();const wasPlaying=playing||countdownUntil||shuffleSetup;
+  inferenceBusy=false;resetTracking();const wasPlaying=playing||countdownUntil;
   if(playing)finish(performance.now(),true);
-  countdownUntil=0;shuffleSetup=false;goUntil=0;
+  countdownUntil=0;goUntil=0;
   stopCamera(false);
-  overlay('Camera tracking interrupted','Try the main-thread engine or a different processor, then enable the camera again.');
+  overlay('Camera tracking interrupted','Try the main-thread engine or a different processor, then calibrate again.');
   status('Tracking stopped: '+message+(wasPlaying?' · Round cancelled.':''));
 }
 function submitFrame(now,meta){
- if(!modelReady||video.readyState<2)return;
+ if(!modelReady||!report.hidden||video.readyState<2)return;
  // A video callback signals a new presentation even when mediaTime stays zero
  // (observed on iPad). Only the animation-frame fallback polls playback time.
  if(meta){
@@ -1101,7 +1137,7 @@ function pumpVideo(now){
     if(now-lastDelivery>6000&&pollStarted&&now-pollStarted>3000){
       trial.recovery.push('Camera frame timeout');
       stopCamera(false);
-      overlay('No camera frames','Close other camera apps and tap Enable camera to retry.');
+      overlay('No camera frames','Close other camera apps and tap Calibrate to retry.');
       status('Camera preview stalled. Check camera access and keep this page visible.');
       $('trialNote').textContent='No frames received. Export test for diagnostics, then retry.';
       $('saveTrial').disabled=false;
@@ -1120,13 +1156,18 @@ function loop(now){
       if(now-result.at<=250){
         const old=lastInfer;lastInfer=result.at;
         if(old&&lastInfer>old)frameInterval=clamp(.7*frameInterval+.3*(lastInfer-old),16,100);
-        if(stabilizeStartup(result)){poseResults={landmarks:result.landmarks,anchorFrame:result.anchorFrame};smoothLandmarks(poseResults);
+        const acquired=stabilizeStartup(result);
+        poseResults={landmarks:result.landmarks,anchorFrame:result.anchorFrame};
+        smoothLandmarks(poseResults);
+        if(acquired){
+          const visible=handsFromPose(false).some(h=>h.source!=='predicted'&&h.x>=0&&h.x<=W&&h.y>=0&&h.y<=H);
+          gate.observe(result.at,visible);
           if(result.skipCollisionHistory){collisionCurrent=null;collisionPrevious=null;}
           captureCollisionFrame(result.at);freshPose=true;}
       }else{staleResults++;resetTracking();}
     }
     if(lastInfer&&now-lastInfer>300){resetTracking();if(!trackingReady){startupCount=0;startupPrevious=null}}
-    if(modelReady)showPerf(now);
+    if(modelReady){showPerf(now);preview(now)}
   }
   const gameNow=performance.now();advanceCountdown(gameNow);gameStep(gameNow);draw(gameNow);requestAnimationFrame(loop);
 }
@@ -1136,18 +1177,19 @@ function stopCamera(report=true){
     $('setupMode').value='manual';chooseSetup();
   }
   if(report===true)$('trialNote').textContent='Camera stopped. Export your test before enabling another camera.';
-  if(playing)finish(performance.now(),true);countdownUntil=0;shuffleSetup=false;goUntil=0;
+  if(playing)finish(performance.now(),true);countdownUntil=0;goUntil=0;
   generation++;modelReady=false;cameraStarting=false;inferenceBusy=false;
   if(cameraCallback!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(cameraCallback);
   cameraCallback=null;disposeWorker();if(landmarker){landmarker.close();landmarker=null}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;
   resetTracking();clearStartup();lastVideoTime=-1;lastSubmitted=-1;frameInterval=40;
   $('cameraBtn').disabled=false;buttons();
-  if(report===true){overlay('Ready to reach?','Enable your camera to play.');$('tracking').textContent='Camera is off.';status('Camera off.')}
+  if(report===true){overlay('Ready to reach?','Select Calibrate to play.');$('tracking').textContent='Camera is off.';status('Camera off.')}
 }
 $('cameraBtn').addEventListener('click',async()=>{
   if(cameraStarting||modelReady)return;
   if(!$('projectionExtension').checkValidity()||$('projectionExtension').value===''){status('Enter a valid simulated-hand extension between 0 and 1.');return;}
+  $('settings').hidden=true;$('settingsBtn').setAttribute('aria-expanded','false');
   beginTrial();trialStart=performance.now();cameraStarting=true;const g=++generation;buttons();status('Requesting camera access and loading pose model…');
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw Error('Webcam access requires HTTPS or localhost.');
@@ -1163,7 +1205,7 @@ $('cameraBtn').addEventListener('click',async()=>{
     await loadTracker(g);
     if(g!==generation)return;
     if(!checking)$('trialNote').textContent=trial.setup==='fixed'?'Fixed baseline · Lite · 360p requested · raw lighting':'Manual setup active';
-  }catch(e){if(g!==generation)return;stopCamera(false);listInputs(generation);$('trialNote').textContent='Check the camera selection and retry.';status('Setup failed: '+e.message);$('tracking').textContent='Check camera permissions and network connection.'}
+  }catch(e){if(g!==generation)return;stopCamera(false);overlay('Camera unavailable','Check camera permissions, then select Calibrate to try again.');listInputs(generation);$('trialNote').textContent='Check the camera selection and retry.';status('Setup failed: '+e.message);$('tracking').textContent='Check camera permissions and network connection.'}
 });
 async function loadTracker(g){
     requestedDelegate=$('delegateMode').value;requestedEngine=$('engineMode').value;fallbackNote='';const boot=performance.now();
@@ -1180,12 +1222,18 @@ async function loadTracker(g){
     if(!ready)throw lastError||Error('No inference configuration available');
     if(g!==generation)return;initMs=performance.now()-boot;
     resetPerf();clearStartup();cameraReadyAt=performance.now();modelReady=true;cameraStarting=false;lastVideoTime=-1;lastSubmitted=-1;
-    overlay('Stabilizing tracking','Face the camera and hold still briefly. Keep your shoulders and at least one hand visible.');
+    overlay('','',false);
     lastDelivery=performance.now();pollStarted=0;deliveryMode=video.requestVideoFrameCallback?'callback':'poll';
     status('Camera connected. Checking the initial pose…');buttons();scheduleCamera();
-    if(checking){overlay('Testing camera','Hold both hands still at shoulder height.');$('trialNote').textContent='Measuring '+(phase==='baseline'?'Lite baseline':'alternative')+' · '+engine+' / '+activeDelegate+'…';}
+    if(checking){$('trialNote').textContent='Measuring '+(phase==='baseline'?'Lite baseline':'alternative')+' · '+engine+' / '+activeDelegate+'…';}
 }
 $('cameraStop').addEventListener('click',()=>stopCamera());
+$('recalibrate').onclick=()=>{
+  if(playing||countdownUntil||cameraStarting)return;
+  stopCamera(false);
+  $('cameraBtn').click();
+};
+$('fsCalibrate').onclick=()=>$(modelReady?'recalibrate':'cameraBtn').click();
 $('anchorExport').addEventListener('click',()=>{if(!anchorTrace.length)return;const keys=Object.keys(anchorTrace[0]),q=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...anchorTrace.map(r=>keys.map(k=>q(r[k])).join(','))].join('\r\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=url;a.download='reach-anchor-trace-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);});
 $('perfExport').addEventListener('click',()=>{
   if(!perfSamples.length)return;
@@ -1194,25 +1242,27 @@ $('perfExport').addEventListener('click',()=>{
 });
 
 function advanceCountdown(now){
-  if(shuffleSetup){shuffleWait(now);return}
   if(countdownUntil){
-    if(requiresFullBody()&&!fullBodyVisible(now)){countdownUntil=0;shuffleSetup=true;shuffleStable=0;shuffleLayout=null;overlay('Full body check','Tracking lost. Step back until your entire body is visible.');status('Countdown reset.');buttons();return}
-    if(!liveReady(now)){
-      if(!countdownHeld){
-        countdownHeld=true;lastCountdownLabel='';
-        overlay('Checking tracking','Keep a hand in view. The countdown will restart automatically.');
-        status('Waiting for fresh hand tracking…');
+    if(!canStart(now)){
+      lostSince??=now;
+      if(now-lostSince>=350||now>=countdownUntil){
+        countdownUntil=0;lostSince=null;goUntil=0;overlay('','',false);
+        buttons();previewMessage='';preview(now);
+        status('Tracking lost. Wait for your markers, then press Start game.');
       }
-      countdownUntil=now+3000;
       return;
     }
-    if(countdownHeld){countdownHeld=false;countdownUntil=now+3000;status('Tracking ready. Get ready…')}
+    lostSince=null;
     if(now<countdownUntil){const label=String(Math.ceil((countdownUntil-now)/1000));if(label!==lastCountdownLabel){lastCountdownLabel=label;overlay(label,requiresFullBody()?'Keep your full body in view.':'Get ready! Keep your hands in view.')}return}
     countdownUntil=0;started=now;ended=now+sessionDuration;nextSpawn=now+650;prevHands={};collisionPrevious=null;collisionCurrent=null;playing=true;roundNumber++;goUntil=now+600;overlay('GO!',activeMode==='switch'?'Read the rule!':activeMode==='memory'?'Watch the sequence!':activeMode==='shuffle'?'Shuffle left and right!':'Reach for green!');if(activeMode==='shuffle')activateShuffle(now,0);if(activeMode==='memory')memoryInit(now+600);if(activeMode==='switch')switchInit(now+600);status(activeMode==='switch'?'Follow the changing rules.':activeMode==='memory'?'Watch the sequence, then repeat it.':activeMode==='shuffle'?'Shuffle to the green target, then switch sides.':activeMode==='fullclassic'?'Hit green, avoid red, and maintain full-body positioning.':'Game running. Hit green quickly; avoid red.');buttons();updateStats(now);
   }else if(goUntil&&now>=goUntil){goUntil=0;overlay('','',false)}
 }
-$('startBtn').addEventListener('click',()=>{if(checking||!modelReady||!trackingReady||playing||countdownUntil||shuffleSetup)return;countdownHeld=false;assisted=classicMode($('gameMode').value)&&$('contactMode').value==='adaptive';roundAnchor=handAnchor();roundExtension=projectionExtension();activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;switchGame=null;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;shuffleStable=0;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};collisionPrevious=null;collisionCurrent=null;goUntil=0;if(requiresFullBody()){shuffleSetup=true;overlay('Full body check','Stand centered with your head, hands and feet visible.');status('Checking full-body tracking…');updateStats();buttons();return}countdownUntil=performance.now()+3000;lastCountdownLabel='';status('Get ready…');advanceCountdown(performance.now());updateStats();buttons()});
-$('stopBtn').addEventListener('click',()=>{if(countdownUntil||shuffleSetup){shuffleSetup=false;shuffleLayout=null;shuffleStable=0;countdownUntil=0;goUntil=0;overlay('Camera ready','Keep both hands in view, then select Start game.');status('Countdown cancelled. Ready to play.');buttons();updateStats();return}goUntil=0;finish(performance.now(),true)});
+$('startBtn').addEventListener('click',()=>{if(!canStart(performance.now())||playing||countdownUntil)return;lostSince=null;assisted=classicMode($('gameMode').value)&&$('contactMode').value==='adaptive';roundAnchor=handAnchor();roundExtension=projectionExtension();activeMode=$('gameMode').value;activeDifficulty=$('difficulty').value;switchGame=null;memory=null;memoryLongest=0;memoryRounds=0;shuffleQualitySamples=[];shuffleFeedback=null;shuffleLayout=null;gameConfig={...MODES[$('gameMode').value],...DIFFICULTIES[$('difficulty').value]};sessionDuration=Number($('duration').value)*1000;events=[];hits=0;misses=0;redHits=0;score=0;sessionEnd=0;targets=[];flashes=[];nextId=1;prevHands={};collisionPrevious=null;collisionCurrent=null;goUntil=0;if(requiresFullBody()){
+  shuffleLayout={...readyLayout,ys:readyLayout.ys?.slice()};
+  shuffleSide=0;
+}
+countdownUntil=performance.now()+3000;lastCountdownLabel='';status('Get ready…');advanceCountdown(performance.now());updateStats();buttons()});
+$('stopBtn').addEventListener('click',()=>{if(countdownUntil){shuffleLayout=null;countdownUntil=0;goUntil=0;overlay('','',false);status('Countdown cancelled. Ready to play.');buttons();updateStats();return}goUntil=0;finish(performance.now(),true)});
 $('fsStartBtn').addEventListener('click',()=>$('startBtn').click());
 $('fsStopBtn').addEventListener('click',()=>$('stopBtn').click());
 $('fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement===$('stage'))await document.exitFullscreen();else await $('stage').requestFullscreen()}catch(e){status('Unable to enter full screen: '+e.message)}});
@@ -1271,11 +1321,16 @@ $('resultsBtn').onclick=$('fsResultsBtn').onclick=async()=>{
 $('backPlay').onclick=()=>{location.hash='play'};
 function route(){
   const showing=location.hash==='#results';
-  if(showing&&(playing||countdownUntil||shuffleSetup||cameraStarting||checking)){
+  if(showing&&(playing||countdownUntil||cameraStarting||checking)){
     history.replaceState(null,'','#play');return;
   }
-  if(showing&&(stream||modelReady))stopCamera();
-  $('playPage').hidden=showing;
+  if(modelReady&&stream&&showing===report.hidden){
+    // Mute camera capture while viewing charts, retaining the loaded model.
+    for(const track of stream.getVideoTracks())track.enabled=!showing;
+    resetTracking();lastDelivery=performance.now();pollStarted=0;lastRenderTick=null;
+    if(!showing){previewMessage='';overlay('','',false);buttons();preview(performance.now())}
+  }
+  $('scoreStrip').hidden=$('playPage').hidden=showing;
   $('resultsBtn').hidden=$('settingsBtn').hidden=showing;
   $('backPlay').hidden=report.hidden=!showing;
   document.title=showing?'Your results | REACH!':'REACH! | Reaction game';

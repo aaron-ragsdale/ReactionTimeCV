@@ -3,11 +3,11 @@ import fs from 'node:fs';
 const elements={},noop=()=>{};
 const values={setupMode:'manual',gameMode:'classic',difficulty:'normal',duration:'30',projectionExtension:'0.5',handAnchor:'fingers',cameraResolution:'auto',engineMode:'auto',lightMode:'off',delegateMode:'GPU'};
 function make(id){
- return {createTHead(){return this},createTBody(){return this},insertRow(){return this},insertCell(){return this},id,value:values[id]||'',checkValidity:()=>true,addEventListener(k,f){this[k]=f},classList:{toggle:noop,contains:()=>false},replaceChildren:noop,add:noop,getContext:()=>({}),play:noop,videoWidth:640,videoHeight:360,append:noop};
+ return {style:{},parentElement:{},querySelector:noop,dispatchEvent:noop,setAttribute:noop,focus:noop,createTHead(){return this},createTBody(){return this},insertRow(){return this},insertCell(){return this},id,value:values[id]||'',checkValidity:()=>true,addEventListener(k,f){this[k]=f},classList:{toggle:noop,contains:()=>false},replaceChildren:noop,add:noop,getContext:()=>({}),play:noop,videoWidth:640,videoHeight:360,append:noop};
 }
 globalThis.document={getElementById(id){return elements[id]??=make(id)},createElement:make,addEventListener:noop,head:{append:s=>s.onload()}};
 globalThis.location={search:'?test'};
-globalThis.window={addEventListener:noop};
+globalThis.window={scrollTo:noop,addEventListener:noop};
 globalThis.Option=class{};
 globalThis.requestAnimationFrame=noop;
 globalThis.Vision={FilesetResolver:{forVisionTasks:noop},PoseLandmarker:{createFromOptions:()=>({close:noop})}};
@@ -17,18 +17,55 @@ navigator.mediaDevices={getUserMedia:async c=>{selected=c;return {active:true,ge
 const html=fs.readFileSync('index.html','utf8');
 const source=html.split('<script type="module">')[1].split('</script>')[0]+`
 export {pumpVideo,trackingFailure,deliveryMode,directCPU,reportSample,trial,checking,modelReady,advanceCountdown,finish};
-export function stable(){trackingReady=true;buttons()}
+export {gate,preview,playing,countdownUntil,canStart,route};
+export function stable(){
+  trackingReady=true;
+  const now=performance.now();
+  cameraReadyAt=now-5000;
+  for(let i=5;i>=0;i--)gate.observe(now-i*220,true);
+  perfSamples.push({tracking_ready:true,accepted_frames:25});
+  buttons();
+}
 `;
 const absolute=source.replaceAll("from './","from '"+new URL('.',import.meta.url).href);
 const app=await import('data:text/javascript;base64,'+Buffer.from(absolute).toString('base64'));
 const el=elements;
-const sample=(coverage,age=25)=>{app.stable();for(let i=0;i<4;i++)app.reportSample({model:el.trackingMode.value,accepted_frames:30,pose_fps:30,frame_age_p95_ms:age,both_hands_fraction:coverage,tracking_ready:true})};
+const sample=(coverage,age=25)=>{app.stable();for(let i=0;i<4;i++)app.reportSample({model:el.trackingMode.value,observed_frames:30,accepted_frames:30,hand_step_p95_px:6,inference_median_ms:18,render_gaps_over_50ms:0,pose_fps:30,frame_age_p95_ms:age,both_hands_fraction:coverage,tracking_ready:true})};
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 await el.cameraBtn.click();assert(app.modelReady);assert(app.checking);
+for(let i=0;i<6;i++)app.reportSample({observed_frames:12,tracking_ready:false});
+assert.equal(app.trial.profiles.length,0);
+assert(el.startBtn.disabled);
 sample(.75);await tick();assert.equal(el.trackingMode.value,'standard');assert(el.startBtn.disabled);
-sample(.98);assert(!app.checking);assert(!el.startBtn.disabled);assert.equal(el.lightMode.value,'auto');
-el.startBtn.click();app.advanceCountdown(performance.now()+4000);app.finish(performance.now()+34000);assert.equal(app.trial.rounds.length,1);
-el.cameraStop.click();await el.cameraBtn.click();assert.equal(selected.video.deviceId.exact,'external');sample(.8);await tick();sample(.8);await tick();
+sample(.98);assert(!app.checking);app.preview(performance.now());assert(!el.startBtn.disabled);assert.equal(el.lightMode.value,'auto');
+const locked=app.gate.profile;
+assert(locked);
+el.startBtn.click();assert(app.countdownUntil);
+app.gate.lose();
+app.advanceCountdown(performance.now()+4000);
+assert(!app.playing);assert(!app.countdownUntil);
+assert.equal(app.gate.profile,locked);
+for(let i=0;i<2;i++){
+ app.gate.lose();
+ app.gate.observe(performance.now(),true);app.preview(performance.now());
+ el.startBtn.click();assert(app.countdownUntil);
+ const end=app.countdownUntil;
+ app.gate.observe(end,true);app.advanceCountdown(end);
+ assert(app.playing);
+ app.finish(end+30000);
+ assert.equal(app.gate.profile,locked);
+}
+assert.equal(app.trial.rounds.length,2);
+assert.equal(app.trial.profiles.length,2);
+location.hash='#results';app.route();
+assert.equal(cameraTrack.enabled,false);
+location.hash='#play';app.route();
+assert.equal(cameraTrack.enabled,true);
+assert(!app.canStart(performance.now()));
+assert.equal(app.gate.profile,locked);
+location.hash='';
+el.inputCamera.value='external';
+el.cameraStop.click();assert.equal(app.gate.profile,null);el.setupMode.value='auto';await el.cameraBtn.click();assert.equal(selected.video.deviceId.ideal,'external');sample(.8);await tick();sample(.8);await tick();
 assert.equal(el.trackingMode.value,'smooth');assert(!app.checking);assert(app.modelReady);
 el.cameraStop.click();el.setupMode.value='fixed';el.setupMode.onchange();await el.cameraBtn.click();assert(!app.checking);assert.equal(el.lightMode.value,'off');
 el.cameraStop.click();el.setupMode.value='auto';el.setupMode.onchange();await el.cameraBtn.click();failed=true;sample(.9,100);await tick();assert(app.modelReady);assert(!app.checking);

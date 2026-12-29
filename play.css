@@ -127,3 +127,61 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
  .stage:not(:fullscreen) .message h2{font-size:23px;margin-bottom:5px}
  .stage:not(:fullscreen) .message:has(.demo:not([hidden])) p{display:none}
 }
+
+/* Give the camera a continuous 16:9 field. Keep controls under the preview. */
+main:has(#playPage:not([hidden])){max-width:min(1540px,max(910px,calc((100dvh - 196px) * 1.77778 + 32px)));padding:10px 16px}
+header{margin:0 0 10px;gap:14px}
+.brand h1{font-size:clamp(23px,2.5vw,34px)}
+.brand svg{width:32px;height:32px}
+.brand{gap:7px}
+.stats{flex:1;margin:0;gap:3px;max-width:790px}
+.stat{text-align:center;padding:5px 2px;background:transparent;border:0}
+.stat strong{font-size:clamp(15px,1.6vw,23px);white-space:nowrap}
+.stat label{font-size:10px;white-space:nowrap}
+.play-grid{display:block}
+.play-options{margin-top:10px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 18px}
+.play-options h2{display:none}
+.play-options .setup-fields{margin:0;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
+.play-options .setup-fields label:first-child{grid-column:auto}
+.play-options select{padding:8px}
+.actions{margin:0;grid-row:1;grid-column:2;align-self:end;justify-content:flex-end}
+.actions button{width:auto;padding:11px 16px;font-size:14px}
+#startBtn,#cameraBtn{order:-1;min-width:145px}
+#cameraStop{padding:8px 4px}
+#playInstructions,#status{margin:0;min-height:0;grid-column:1/-1;line-height:1.35;font-size:13px}
+#status:empty,.play-options:has(#status:not(:empty)) #playInstructions{display:none}
+#previewNote{position:absolute;z-index:4;left:50%;bottom:12px;transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:#0a172bf2;color:#fff0bd;border:1px solid #e0b862;text-align:center;pointer-events:none;width:max-content;max-width:94%;font-size:15px;font-weight:700}
+#previewNote.ready{background:#0a3029ed;color:#82ffce;border-color:#65f2b6}
+.stage:fullscreen #previewNote{bottom:85px}
+.stage:fullscreen .fullscreen-actions{flex-wrap:wrap;justify-content:flex-end;max-width:95%}
+.stage:fullscreen #fsStartBtn:enabled,.stage:fullscreen #fsCalibrate:only-child{background:var(--mint);color:var(--ink)}
+#cameraBtn:disabled{opacity:.6}
+.privacy{margin-top:8px}
+@media(max-width:1100px){
+ header nav{gap:6px}
+ #settingsBtn span{display:none}
+ #settingsBtn,#resultsBtn{padding:9px}
+ .stat label{font-size:9px}
+ .actions{gap:6px}
+ .actions button{padding:10px}
+}
+@media(max-width:900px){
+ header{flex-wrap:wrap;gap:4px}
+ .stats{order:3;flex-basis:100%;max-width:none;grid-template-columns:repeat(6,1fr)}
+ .play-options{display:flex;flex-direction:column;align-items:stretch;padding:10px}
+ .actions{align-self:stretch;justify-content:center;order:-1}
+ .actions button{flex:1}
+ .actions #cameraStop{flex:0 0 auto}
+ #previewNote{font-size:13px;padding:6px 10px}
+}
+@media(max-width:520px){
+ main:has(#playPage:not([hidden])){padding:8px}
+ .stat label{font-size:8px;letter-spacing:0;white-space:normal}
+ .stat strong{font-size:14px}
+ .play-options select{font-size:13px;padding:7px 3px}
+ .play-options .setup-fields{grid-template-columns:1.4fr 1fr .86fr;gap:5px}
+ #startBtn{min-width:0}
+ .actions button{font-size:13px;padding:10px 6px}
+ #cameraStop{font-size:12px}
+ .stage:fullscreen #previewNote{bottom:105px}
+}
