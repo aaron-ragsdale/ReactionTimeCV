@@ -175,7 +175,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;ma
 <script type="module">
 import {createMarkerGate} from './calibration.mjs';
 import {createHoldTracker,createHoldButton} from './sdk/hold.mjs?v=1';
-import {createSound} from './sound.mjs?v=1';
+import {createSound} from './sound.mjs?v=2';
 import {tolerance,contactGeometry,eligible,evaluate,preferCandidate} from './sdk/interaction.mjs?v=14c9946';
 import {baseline,alternative,decide,summarize} from './camera-trial.mjs';
 import {HAND_IDS,usable,candidates,selectHands,nearEdge} from './hand-anchor.mjs?v=1';
@@ -623,7 +623,7 @@ function memoryEvent(now,hand,dot,contact){
 const m=memory,expected=m.seq[m.index],correct=dot===expected,p=m.dots[dot],rt=Math.max(0,Math.round(now-m.stepAt)),base=correct?greenPoints(rt):0;
 const complete=correct&&m.index===m.seq.length-1,bonus=complete?m.seq.length*150:0,delta=correct?base+bonus:-Math.min(score,200);
 score+=delta;if(correct)hits++;else redHits++;
-sound.play(complete?'go':correct?'green':'red');
+sound.play(complete?'complete':correct?'green':'red');
 events.push({game_mode:activeMode,difficulty:activeDifficulty,duration_s:sessionDuration/1000,event:events.length+1,active_at_spawn:m.dots.length,target_id:dot+1,target_color:correct?'green':'red',outcome:correct?'hit_green':'hit_red',hand,reaction_ms:rt,points_delta:delta,base_points:base,form_penalty:0,score_after:score,target_x:Math.round(p.x),target_y:Math.round(p.y),elapsed_ms:Math.round(now-started),memory_round:m.round,sequence_length:m.seq.length,sequence_step:m.index+1,expected_dot:expected+1,selected_dot:dot+1,contact_ms:Math.round(contact),sequence_complete:complete?1:0,sequence_bonus:bonus});
 flashes.push({x:p.x,y:p.y,time:now,color:correct?'#65f2b6':'#ff696f',label:correct?'+'+delta:'−'+(-delta)});
 if(!correct){m.wrong={dot,now};return}
