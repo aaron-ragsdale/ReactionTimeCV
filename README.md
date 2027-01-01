@@ -10,6 +10,12 @@ New players start with Lite, 360p, guarded fingertips and adaptive contact in su
 
 Open the [game](https://aaron-ragsdale.github.io/ReactionTimeCV/), select Calibrate, and keep your shoulders and at least one hand visible. When the hand markers are steady, select Start game. Full Classic and Lateral Shuffle require full-body visibility. Choose among Classic, Full Classic, Green only, Single target, Lateral Shuffle, Memory Sequence, and Switch; select a difficulty and 30, 60, 90, or 120 seconds. Use Full Screen for a larger play area, Show pose for tracking feedback, and Download CSV for scored events.
 
+### Starting, sound and contact
+
+After calibration, hold either hand on the on-screen PLAY button for about a second to start, or use Start game. The same button appears after each round. Sound cues mark the countdown, hits, red hits and misses; the Sound button turns them off and the choice is saved.
+
+With adaptive contact, a green target scores when a hand crosses its edge or stays on it for at least 80 ms. The second rule covers fast reaches where tracking drops out and the hand reappears on the target. Reaction time uses the first observed contact, and `contact_kind` in the CSV records `cross` or `hold`. Red targets still need a crossing. Fixed assessment, Switch and the other modes are unchanged. Adaptive high scores from before this rule are kept and labelled "earlier scoring".
+
 ## Camera pilot
 
 [Open Auto test](https://aaron-ragsdale.github.io/ReactionTimeCV/?test=1). The ordinary link opens Manual. This pilot lives entirely in ReactionTimeCV.

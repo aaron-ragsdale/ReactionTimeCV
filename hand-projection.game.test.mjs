@@ -7,7 +7,8 @@ test('all anchor options exist; collision captures score-eligible hands only',as
  const menu=html.match(/<select id="handAnchor">([\s\S]*?)<\/select>/)[1];
  for(const mode of ANCHORS)assert.ok(menu.includes('value="'+mode+'"'));
  assert.match(html,/const next=\{time:now,hands:handsFromPose\(false\)\}/);
- assert.match(html,/roundAnchor==='fingers'&&saveRecord\(\)/);
+ // Only fixed rounds on the original anchor use the original record key.
+ assert.match(html,/!assisted&&roundAnchor==='fingers'\?\[\]:/);
 });
 test('hybrid can render hollow prediction without producing collision input; projection needs both joints',()=>{
  const p=(x,y)=>({x,y,visibility:1,presence:1}),pts=Array(33).fill(null);

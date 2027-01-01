@@ -196,3 +196,7 @@ header{margin:0 0 10px;gap:14px}
 #insights small{color:#c1d2e7}
 #insights strong{font-size:16px;color:var(--mint);white-space:nowrap}
 @media(max-width:960px){#insights{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));column-gap:18px}}
+
+/* Keep the hands-free PLAY button bright and clear of the end-of-round message. */
+.overlay.finished{background:none}
+.stage .overlay.finished .message{max-width:64%;background:#07101dc9}

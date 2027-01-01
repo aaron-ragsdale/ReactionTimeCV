@@ -6,7 +6,8 @@ import {ANCHORS} from '../hand-projection.mjs';
 
 const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 test('default and assessment rounds keep separate records and survive export',()=>{
-  const previous={'classic|normal|30':{highestScore:50,sessions:1}};
+  const previous={'classic|normal|30':{highestScore:50,sessions:1},
+    'classic|normal|30|adaptive|guardedTips':{highestScore:900,sessions:4}};
   const context={ANCHORS,activeMode:'classic',activeDifficulty:'normal',sessionDuration:30000,
     roundAnchor:'guardedTips',assisted:true,hits:1,events:[{outcome:'hit_green',reaction_ms:500}],score:100,
     $:()=>({}),renderRecords(){},localStorage:{getItem:()=>JSON.stringify(previous),setItem:(k,v)=>context.saved=v}};
@@ -15,8 +16,10 @@ test('default and assessment rounds keep separate records and survive export',()
   runInNewContext('saveRecord()',context);
   const records=runInNewContext('cleanRecords(JSON.parse(saved))',context);
   assert.equal(records['classic|normal|30'].highestScore,50);
-  assert.equal(records['classic|normal|30|adaptive|guardedTips'].highestScore,100);
-  assert.equal(records['classic|normal|30|adaptive|guardedTips'].sessions,2);
+  assert.equal(records['classic|normal|30|adaptive|guardedTips|hold'].highestScore,100);
+  assert.equal(records['classic|normal|30|adaptive|guardedTips|hold'].sessions,2);
+  // Scores from before held contact counted are kept, not overwritten.
+  assert.equal(records['classic|normal|30|adaptive|guardedTips'].highestScore,900);
   assert.match(source,/newRecord=!aborted&&saveRecord\(\)/);
 });
 test('recent rounds retain their own event rows and are bounded',()=>{
